@@ -108,6 +108,34 @@ async function acquire(
   return dir;
 }
 
+/**
+ * One live 48-month window acquisition per chamber + as-of date + runs root,
+ * shared by every member in this process. The window is chamber-wide, so a
+ * batch of House members previously re-downloaded the same ~2,000 rolls once
+ * per member (and again on a Data Checker retry). A failed acquisition is
+ * forgotten, so the next caller tries again instead of reusing the failure.
+ */
+const sharedWindowRuns = new Map<string, Promise<string>>();
+
+export function sharedWindowAcquisition(
+  chamber: Chamber,
+  asOf: string,
+  runsRoot: string | undefined,
+  acquireRun: (chamber: Chamber, asOf: string, runsRoot: string | undefined) => Promise<string> =
+    (ch, date, root) => acquire(ch, { mode: 'live', runsRoot: root }, { asOf: date }),
+): Promise<string> {
+  const key = `${chamber}|${asOf}|${resolve(runsRoot ?? join(ROOT, 'artifacts/official-vote-runs'))}`;
+  const existing = sharedWindowRuns.get(key);
+  if (existing) return existing;
+  const pending = acquireRun(chamber, asOf, runsRoot);
+  sharedWindowRuns.set(key, pending);
+  pending.catch(() => { if (sharedWindowRuns.get(key) === pending) sharedWindowRuns.delete(key); });
+  return pending;
+}
+
+/** Test hook: forget shared acquisitions. */
+export function clearSharedWindowRuns(): void { sharedWindowRuns.clear(); }
+
 function typed(error: unknown, stage: ConstructorParameters<typeof OfficialVoteFailure>[0]): OfficialVoteFailure {
   if (error instanceof OfficialVoteFailure) return error;
   const code = typeof (error as any)?.code === 'string' ? (error as any).code : `${stage}_failed`;
@@ -131,7 +159,8 @@ export async function fetchOfficialMemberVotes(
   identity.inService(opts.bioguideId, opts.chamber, window.start);
   identity.inService(opts.bioguideId, opts.chamber, window.end);
   try { resolveCollectorRuntime(); } catch (error) { throw typed(error, 'runtime'); }
-  const runDir = prepared ?? await acquire(opts.chamber, opts.source as { mode: 'live'; runsRoot?: string }, { asOf: opts.asOf });
+  const runDir = prepared ?? await sharedWindowAcquisition(
+    opts.chamber, opts.asOf, (opts.source as { mode: 'live'; runsRoot?: string }).runsRoot);
   let loaded: ReturnType<typeof loadWindowRun>;
   try { loaded = loadWindowRun(runDir); } catch (error) { throw typed(error, 'acquisition'); }
   const run = loaded.run;
