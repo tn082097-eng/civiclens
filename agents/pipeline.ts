@@ -34,6 +34,9 @@ import { runCodeChecker } from './code-checker.js';
 import { runFinalReviewer } from './final-reviewer.js';
 import { FinalReviewReportSchema } from '../lib/schemas.js';
 import { requiredAgentFailures, pipelineExitCode } from './required-agents.js';
+import {
+  findSummaryResumeTask, prepareSummaryResume, flagSummaryFailure, clearSummaryFlag, summaryFlagged,
+} from './summary-resume.js';
 
 loadHermesEnv();
 
@@ -89,7 +92,8 @@ function listTasks() {
     const total = Object.keys(task.agents).length;
     const statusColor = task.status === 'complete' ? green(task.status)
       : task.status === 'failed' ? red(task.status) : cyan(task.status);
-    console.log(`  ${dim(taskId)}  ${bold(task.target.name.padEnd(30))}  ${statusColor}  ${dim(`${completed}/${total} agents`)}`);
+    const flagged = summaryFlagged(PIPE_DIR, taskId) ? `  ${yellow('summary failed — rerun resumes')}` : '';
+    console.log(`  ${dim(taskId)}  ${bold(task.target.name.padEnd(30))}  ${statusColor}  ${dim(`${completed}/${total} agents`)}${flagged}`);
   }
   console.log();
 }
@@ -133,49 +137,57 @@ async function runPipeline(
     return 0;
   }
 
-  const taskId = `task-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
-  const task = initTask(taskId, targetName);
+  // A recent run that failed only at the summary resumes there instead of
+  // re-fetching every source. --force always starts a fresh task.
+  const resumeId = opts.force ? null : findSummaryResumeTask(PIPE_DIR, targetName);
+  const taskId = resumeId ?? `task-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+  const task = resumeId ? readTask(resumeId) : initTask(taskId, targetName);
 
   const SUMMARIZER_MODEL = process.env.LLM_SUMMARIZER_MODEL ?? process.env.SUMMARIZER_MODEL ?? 'claude-sonnet-4-6';
   header(`CivicLens Pipeline — ${targetName}`);
   console.log(`  ${dim('Task ID:')} ${taskId}`);
   console.log(`  ${dim('Summarizer model:')} ${process.env.CIVICLENS_SUMMARIZER === '0' ? 'skipped' : SUMMARIZER_MODEL}\n`);
 
-  setStatus(task, 'researching');
-  const researchOk = await runResearcher(task);
-  if (!researchOk) {
-    fail('Pipeline', 'Researcher failed — aborting');
-    setStatus(task, 'failed');
-    return 1;
-  }
-  try { await syncTask(task.taskId); }
-  catch (e: any) { warn('DB', `sync-task failed: ${e.message}`); }
-
-  setStatus(task, 'validating');
-  let checkOk = await runDataChecker(task);
-  if (!checkOk) {
-    warn('Brain', 'Data check failed — retrying researcher (1/2)…');
-    task.agents.researcher.retries++;
-    const retry1 = await runResearcher(task);
-    if (retry1) checkOk = await runDataChecker(task);
-    if (!checkOk) {
-      fail('Pipeline', 'Data Checker failed after retry — aborting');
+  if (resumeId) {
+    ok('Resume', `summary failed on this task earlier — reusing its research and starting at the summary step (--force to start over)`);
+    prepareSummaryResume(task);
+  } else {
+    setStatus(task, 'researching');
+    const researchOk = await runResearcher(task);
+    if (!researchOk) {
+      fail('Pipeline', 'Researcher failed — aborting');
       setStatus(task, 'failed');
       return 1;
     }
-  }
+    try { await syncTask(task.taskId); }
+    catch (e: any) { warn('DB', `sync-task failed: ${e.message}`); }
 
-  setStatus(task, 'predicting');
-  const predOk = await runPredictor(task);
-  if (!predOk) {
-    warn('Brain', 'Predictor failed — continuing without calibration data');
-  }
+    setStatus(task, 'validating');
+    let checkOk = await runDataChecker(task);
+    if (!checkOk) {
+      warn('Brain', 'Data check failed — retrying researcher (1/2)…');
+      task.agents.researcher.retries++;
+      const retry1 = await runResearcher(task);
+      if (retry1) checkOk = await runDataChecker(task);
+      if (!checkOk) {
+        fail('Pipeline', 'Data Checker failed after retry — aborting');
+        setStatus(task, 'failed');
+        return 1;
+      }
+    }
 
-  setStatus(task, 'analyzing-trades');
-  const tradeOk = await runTradeAnalyst(task);
-  if (!tradeOk) {
-    warn('Brain', 'Trade Analyst failed — continuing without trade section');
-  }
+    setStatus(task, 'predicting');
+    const predOk = await runPredictor(task);
+    if (!predOk) {
+      warn('Brain', 'Predictor failed — continuing without calibration data');
+    }
+
+    setStatus(task, 'analyzing-trades');
+    const tradeOk = await runTradeAnalyst(task);
+    if (!tradeOk) {
+      warn('Brain', 'Trade Analyst failed — continuing without trade section');
+    }
+  } // end of the steps a summary resume skips
 
   // The summarizer produces a REQUIRED artifact. It is skippable only by
   // explicit operator opt-out (CIVICLENS_SUMMARIZER=0), which is a recorded
@@ -202,10 +214,16 @@ async function runPipeline(
         // final reviewer against a missing artifact, and both would approve.
         fail('Pipeline', 'Summarizer failed after retry — aborting (required artifact)');
         setStatus(task, 'failed');
+        const flag = flagSummaryFailure(PIPE_DIR, task);
+        warn('Flagged', `summary failed for ${task.target.name}${flag.error ? ` (${flag.error})` : ''}`);
+        console.log(`  ${dim('→ Research and data checks are saved. Rerun to resume at the summary step:')}`);
+        console.log(`  ${dim(`  ${flag.resume}`)}`);
         return 1;
       }
     }
   }
+
+  if (resumeId && task.agents.summarizer.status !== 'failed') clearSummaryFlag(PIPE_DIR, taskId);
 
   setStatus(task, 'reviewing-code');
   const codeCheckOk = await runCodeChecker(task);
