@@ -126,3 +126,31 @@ test('legacy apply keeps stored bill linkage and skips id-less rows', async () =
     s.cleanup();
   }
 });
+test('large official batch saves every row across insert chunks', async () => {
+  const s = await setup();
+  try {
+    const n = 1203;
+    const votes = Array.from({ length: n }, (_, i) => {
+      const roll = i + 1;
+      return officialVote({ roll, rollKey: `119-2025/h${roll}`, sourceUrl: `https://clerk.house.gov/evs/2025/roll${String(roll).padStart(3, '0')}.xml` });
+    });
+    assert.equal(await applyVoteBatch(s.conn, 'test-member', planVoteBatch('test-member', votes)), n);
+    const rows = await (await s.conn.run("SELECT count(*)::INTEGER AS n, count(DISTINCT vote_id)::INTEGER AS d, min(bill_id) AS b FROM votes WHERE member_id='test-member'")).getRowObjects();
+    assert.deepEqual(rows[0], { n, d: n, b: '119-hr-29' });
+  }
+  finally {
+    s.cleanup();
+  }
+});
+test('legacy batch with a repeated vote id keeps the later row', async () => {
+  const s = await setup();
+  try {
+    const row = { billTitle: 'first', vote: 'yea', date: '2025-01-07', source: 'govtrack.us', confidence: 1, sourceUrl: 'https://www.govtrack.us/congress/votes/119-2025/h6' };
+    await applyVoteBatch(s.conn, 'test-member', planVoteBatch('test-member', [row, { ...row, billTitle: 'second', vote: 'nay' }]));
+    const rows = await (await s.conn.run("SELECT question, position, bill_id FROM votes WHERE member_id='test-member'")).getRowObjects();
+    assert.deepEqual(rows, [{ question: 'second', position: 'nay', bill_id: '119-hr-99' }]);
+  }
+  finally {
+    s.cleanup();
+  }
+});

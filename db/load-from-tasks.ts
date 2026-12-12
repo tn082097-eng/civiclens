@@ -167,6 +167,8 @@ export function planVoteBatch(memberId: string, votes: unknown, coverage?: unkno
     throw new VoteBatchError(problems);
   return { memberId, mode: official ? 'official' : votes.length ? 'legacy' : 'preserve', rows };
 }
+/** Rows per multi-row vote INSERT; keeps each statement's parameter list modest. */
+export const VOTE_INSERT_CHUNK = 500;
 /** Replace votes atomically. Official rows own linkage; only legacy rows restore it. */
 export async function applyVoteBatch(conn: DuckDBConnection, memberId: string, plan: VoteBatchPlan, opts: {
   fetchedAt?: string;
@@ -182,10 +184,16 @@ export async function applyVoteBatch(conn: DuckDBConnection, memberId: string, p
       await conn.run(`CREATE OR REPLACE TEMP TABLE _vote_link AS
       SELECT vote_id,bill_id FROM votes WHERE member_id=? AND bill_id IS NOT NULL`, [memberId]);
     await conn.run('DELETE FROM votes WHERE member_id=?', [memberId]);
-    for (const row of plan.rows)
+    // One statement per chunk instead of one round trip per vote. Later rows win on
+    // a repeated vote id, as the old row-by-row INSERT OR REPLACE did (legacy only).
+    const rows = [...new Map(plan.rows.map(r => [r.voteId, r] as const)).values()];
+    for (let start = 0; start < rows.length; start += VOTE_INSERT_CHUNK) {
+      const chunk = rows.slice(start, start + VOTE_INSERT_CHUNK);
       await conn.run(`INSERT OR REPLACE INTO votes
       (member_id,vote_id,date,question,position,bill_id,category,party_position,bill_number,source_url,fetched_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?)`, [memberId, row.voteId, row.date, row.question, row.position, row.billId, row.category, row.partyPosition, row.billNumber, row.sourceUrl, fetchedAt]);
+      VALUES ${chunk.map(() => '(?,?,?,?,?,?,?,?,?,?,?)').join(',')}`,
+        chunk.flatMap(row => [memberId, row.voteId, row.date, row.question, row.position, row.billId, row.category, row.partyPosition, row.billNumber, row.sourceUrl, fetchedAt]));
+    }
     if (plan.mode === 'legacy') {
       await conn.run(`UPDATE votes SET bill_id=_vote_link.bill_id FROM _vote_link
         WHERE votes.member_id=? AND votes.vote_id=_vote_link.vote_id AND votes.bill_id IS NULL`, [memberId]);
