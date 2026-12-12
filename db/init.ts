@@ -48,10 +48,43 @@ export async function getDb(): Promise<DuckDBConnection> {
  * process, or at the end of a batch. getDb() will lazily reconnect if needed.
  */
 export function closeDb(): void {
+  _schemaReady = null;
   _conn?.closeSync();
   _instance?.closeSync();
   _conn = null;
   _instance = null;
+}
+
+/**
+ * Run fn on its own connection to the shared DuckDB instance, then close it.
+ *
+ * The connection from getDb() is shared by everything in the process, and a
+ * transaction on it is shared too. In a batch run (several members at once),
+ * one member's BEGIN … COMMIT would swallow another member's statements, and
+ * two overlapping vote saves fail with "cannot start a transaction within a
+ * transaction" and lose both members' votes. Separate connections on the same
+ * instance give each member's write its own transaction.
+ */
+export async function withConnection<T>(fn: (conn: DuckDBConnection) => Promise<T>): Promise<T> {
+  await getDb();
+  const conn = await _instance!.connect();
+  try { return await fn(conn); }
+  finally { conn.closeSync(); }
+}
+
+let _schemaReady: Promise<void> | null = null;
+
+/**
+ * Apply the schema once per open database instead of on every sync. Concurrent
+ * callers share the same run; a failure is not cached so the next call retries.
+ */
+export function ensureSchema(): Promise<void> {
+  if (!_schemaReady) {
+    const pending = applySchema();
+    _schemaReady = pending;
+    pending.catch(() => { if (_schemaReady === pending) _schemaReady = null; });
+  }
+  return _schemaReady;
 }
 
 export async function applySchema(): Promise<void> {

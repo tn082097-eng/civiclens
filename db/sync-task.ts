@@ -9,7 +9,7 @@
 
 import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { applySchema, getDb } from './init.js';
+import { ensureSchema, getDb, withConnection } from './init.js';
 import { loadOne } from './load-from-tasks.js';
 import { resolveFecCandidateId } from './backfill-fec-candidate.js';
 import { PIPE_DIR } from '../lib/paths.js';
@@ -22,7 +22,7 @@ export interface SyncResult {
 }
 
 export async function syncTask(taskId: string): Promise<SyncResult> {
-  await applySchema();
+  await ensureSchema();
   const dir = resolve(PIPE_DIR, taskId);
   const stateFile = resolve(dir, 'state.json');
   if (!existsSync(stateFile)) return { ok: false, reason: 'no state.json' };
@@ -33,7 +33,8 @@ export async function syncTask(taskId: string): Promise<SyncResult> {
   const memberName = state?.target?.name;
   if (!memberName) return { ok: false, reason: 'no target name' };
   const updatedAt = new Date(state.updatedAt ?? Date.now()).getTime();
-  await loadOne({ taskId, taskDir: dir, memberName, updatedAt });
+  // Own connection, so a batch run's members never share one transaction.
+  await withConnection(conn => loadOne({ taskId, taskDir: dir, memberName, updatedAt }, { conn }));
 
   // Backfill members.fec_candidate_id if the researcher didn't carry it.
   // Required by lib/fec-ie.ts (outside-spending section). Returns status so
