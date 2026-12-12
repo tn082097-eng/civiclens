@@ -688,64 +688,14 @@ export interface LiveFetchResult {
   upcomingMeetings: UpcomingMeeting[];
 }
 
-export async function fetchPolitician(name: string): Promise<LiveFetchResult | null> {
-  const warnings: string[] = [];
-
-  // ── 1. Identity: deterministic from local YAML (bioguide is truth) ──
-  const resolved = await resolveMember(name);
-  if (resolved.ok === false) {
-    if (resolved.reason === 'ambiguous') {
-      warnings.push(`Identity ambiguous for "${name}": candidates=${resolved.candidates?.join(',')}`);
-    } else {
-      warnings.push(`No deterministic identity for "${name}" (unresolved)`);
-    }
-    return null;  // fail loud — no inference, no stubs
-  }
-  const bioguideId = resolved.bioguide;
-  const resolvedSlug = resolved.slug;
-
-  // ── 2. Member details ──
-  const member = await fetchCongressMember(bioguideId);
-  if (!member) {
-    warnings.push(`Congress.gov: member lookup failed for ${bioguideId}`);
-    return null;
-  }
-
-  const { role, party, state, chamber, inOffice } = member;
-
-  // ── 2b. Canonical name + GovTrack ID via legislators index ──
-  // Using the official full name for downstream FEC/Wikipedia lookups avoids
-  // nickname-miss bugs (e.g., "Chuck Schumer" → FEC returns nothing).
-  const legIndex = await fetchLegislatorsIndex();
-  const leg = legIndex?.get(bioguideId) ?? null;
-  const canonicalName = leg?.officialFull ?? name;
-  if (!leg) warnings.push(`legislators-current: no entry for ${bioguideId}`);
-
-  // ── 3. Bio (Congress.gov — deterministic, primary-source only) ──
-  const { bio, sourceUrl: bioSourceUrl } = buildCongressBio(member);
-
-  // ── 4. Bills: Congress.gov ──
-  // Pull 250 (API max per request) — covers a full Congress of sponsorships
-  // for most members. Shallow 5-bill sample can't support cross-referencing.
-  const bills = await fetchCongressSponsored(bioguideId, 250);
-  if (bills.length === 0) warnings.push(`Congress.gov: no sponsored bills for ${bioguideId}`);
-
-  // ── 4b. Committees (unitedstates YAML) + upcoming meetings (Congress.gov) ──
-  // Committee assignments come from a cross-referenced YAML, not a Congress.gov
-  // endpoint — the member detail API doesn't expose them. Meetings are filtered
-  // to this member's committees (full + subcommittees).
-  const committees = await fetchMemberCommittees(bioguideId);
-  if (committees.length === 0) {
-    warnings.push(`committee-membership: no committee assignments for ${bioguideId}`);
-  }
-  const upcomingMeetings = await fetchUpcomingMeetings(committees);
-
-  // ── 5. Official House Clerk / Senate LIS votes via pinned collector ──
-  const govtrackId = leg?.govtrack ?? null; // historical identifier; never a vote source
-  const {votes,coverage:voteCoverage} = await collectOfficialVotes(
-    bioguideId, chamber, new Date().toISOString().slice(0,10),
-  );
-
+/**
+ * Top donors across the last 4 FEC cycles. Cycles stay sequential on purpose:
+ * OpenFEC's hourly limit is tight, and fecLastError (used in the warning text)
+ * must reflect a deterministic last call.
+ */
+async function collectFecDonors(
+  leg: LegislatorEntry | null, canonicalName: string, chamber: string, state: string,
+): Promise<{ donors: LiveFetchResult['donors']; error: string | null }> {
   // ── 6. Donors: OpenFEC (multi-cycle union) ──
   // Single-cycle pulls miss recurring donors who maxed in earlier cycles —
   // exactly the pattern the Connection Mapper needs to surface. Union the
@@ -828,8 +778,96 @@ export async function fetchPolitician(name: string): Promise<LiveFetchResult | n
     // politicians end up with identically-labeled "Total campaign receipts"
     // rows that the Mapper treats as a shared donor).
   }
+  return { donors, error: fecLastError };
+}
+
+/** Source fetchers used by fetchPolitician; tests swap in fakes. */
+export interface PoliticianFetchDeps {
+  resolveMember: typeof resolveMember;
+  fetchCongressMember: typeof fetchCongressMember;
+  fetchLegislatorsIndex: typeof fetchLegislatorsIndex;
+  fetchCongressSponsored: typeof fetchCongressSponsored;
+  fetchMemberCommittees: typeof fetchMemberCommittees;
+  fetchUpcomingMeetings: typeof fetchUpcomingMeetings;
+  collectOfficialVotes: (bioguideId: string, chamber: string, asOf: string) => ReturnType<typeof collectOfficialVotes>;
+  collectFecDonors: typeof collectFecDonors;
+}
+
+const liveFetchDeps: PoliticianFetchDeps = {
+  resolveMember, fetchCongressMember, fetchLegislatorsIndex, fetchCongressSponsored,
+  fetchMemberCommittees, fetchUpcomingMeetings,
+  collectOfficialVotes: (bioguideId, chamber, asOf) => collectOfficialVotes(bioguideId, chamber, asOf),
+  collectFecDonors,
+};
+
+export async function fetchPolitician(name: string, deps: PoliticianFetchDeps = liveFetchDeps): Promise<LiveFetchResult | null> {
+  const warnings: string[] = [];
+
+  // ── 1. Identity: deterministic from local YAML (bioguide is truth) ──
+  const resolved = await deps.resolveMember(name);
+  if (resolved.ok === false) {
+    if (resolved.reason === 'ambiguous') {
+      warnings.push(`Identity ambiguous for "${name}": candidates=${resolved.candidates?.join(',')}`);
+    } else {
+      warnings.push(`No deterministic identity for "${name}" (unresolved)`);
+    }
+    return null;  // fail loud — no inference, no stubs
+  }
+  const bioguideId = resolved.bioguide;
+  const resolvedSlug = resolved.slug;
+
+  // ── 2. Member details ──
+  const member = await deps.fetchCongressMember(bioguideId);
+  if (!member) {
+    warnings.push(`Congress.gov: member lookup failed for ${bioguideId}`);
+    return null;
+  }
+
+  const { role, party, state, chamber, inOffice } = member;
+
+  // ── 2b–6. Independent sources, fetched side by side ──
+  // Bills, committees+meetings, official votes and FEC donors don't depend on
+  // each other, only on the identity and member details above. Running them
+  // concurrently makes a member's fetch take as long as its slowest source
+  // (usually the vote window) instead of the sum. Warnings are pushed after,
+  // in the original order, so the artifact reads the same as before.
+  const legIndexP = deps.fetchLegislatorsIndex();
+  const [leg, bills, committeeData, voteData, donorData] = await Promise.all([
+    // 2b. Canonical name + GovTrack ID via legislators index. Using the official
+    // full name for downstream FEC lookups avoids nickname-miss bugs
+    // (e.g., "Chuck Schumer" → FEC returns nothing).
+    legIndexP.then(idx => idx?.get(bioguideId) ?? null),
+    // 4. Bills: Congress.gov. Pull 250 (API max per request) — covers a full
+    // Congress of sponsorships for most members.
+    deps.fetchCongressSponsored(bioguideId, 250),
+    // 4b. Committees (unitedstates YAML) + upcoming meetings (Congress.gov),
+    // filtered to this member's committees (full + subcommittees).
+    deps.fetchMemberCommittees(bioguideId).then(async committees =>
+      ({ committees, upcomingMeetings: await deps.fetchUpcomingMeetings(committees) })),
+    // 5. Official House Clerk / Senate LIS votes via pinned collector.
+    deps.collectOfficialVotes(bioguideId, chamber, new Date().toISOString().slice(0, 10)),
+    // 6. Donors: OpenFEC, last 4 cycles summed per donor (see collectFecDonors).
+    legIndexP.then(idx => {
+      const l = idx?.get(bioguideId) ?? null;
+      return deps.collectFecDonors(l, l?.officialFull ?? name, chamber, state);
+    }),
+  ]);
+  const canonicalName = leg?.officialFull ?? name;
+  if (!leg) warnings.push(`legislators-current: no entry for ${bioguideId}`);
+
+  // ── 3. Bio (Congress.gov — deterministic, primary-source only) ──
+  const { bio, sourceUrl: bioSourceUrl } = buildCongressBio(member);
+
+  if (bills.length === 0) warnings.push(`Congress.gov: no sponsored bills for ${bioguideId}`);
+  const { committees, upcomingMeetings } = committeeData;
+  if (committees.length === 0) {
+    warnings.push(`committee-membership: no committee assignments for ${bioguideId}`);
+  }
+  const govtrackId = leg?.govtrack ?? null; // historical identifier; never a vote source
+  const { votes, coverage: voteCoverage } = voteData;
+  const donors = donorData.donors;
   if (donors.length === 0) {
-    warnings.push(`OpenFEC: no donor data for "${canonicalName}"${fecLastError ? ` — ${fecLastError}` : ''}`);
+    warnings.push(`OpenFEC: no donor data for "${canonicalName}"${donorData.error ? ` — ${donorData.error}` : ''}`);
   }
 
   return {
