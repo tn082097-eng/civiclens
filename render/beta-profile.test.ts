@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { peerLabel, profileNavigation } from './build.js';
+import { safeUrl, peerLabel, profileNavigation } from './build.js';
 import { MEMBER_SECTION_IDS } from './member-sections.js';
 import { renderLanding, type PublishedManifest } from './landing.js';
 
@@ -22,4 +22,18 @@ test('profile jumps use registered sections', () => {
   assert.match(nav, /href="#sec-trades"/);
   assert.match(nav, /href="\.\.\/methodology.html"/);
   for (const [,id] of nav.matchAll(/href="#([\w-]+)"/g)) assert.ok(MEMBER_SECTION_IDS.some(s => s === id), id);
+});
+
+test('older Congress.gov resolution links use public paths without changing identity', () => {
+  const base = 'https://www.congress.gov/bill/119th-congress/';
+  for (const [code, chamber] of [['h','house'], ['s','senate']]) {
+    for (const [type, qualifier] of [['res',''], ['jres','joint-'], ['conres','concurrent-']]) {
+      const expected = base + chamber + '-' + qualifier + 'resolution/87';
+      assert.equal(safeUrl(base + code + type + '/87'), expected);
+      assert.equal(safeUrl(expected), expected);
+    }
+  }
+  const other = 'https://example.org/bill/119th-congress/hres/87';
+  assert.equal(safeUrl(other), other);
+  assert.equal(safeUrl('javascript:alert(1)'), '#');
 });

@@ -75,6 +75,12 @@ export function safeJson(value: unknown): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
+const resolutionPaths = new Map([
+  ['hres', 'house-resolution'], ['sres', 'senate-resolution'],
+  ['hjres', 'house-joint-resolution'], ['sjres', 'senate-joint-resolution'],
+  ['hconres', 'house-concurrent-resolution'], ['sconres', 'senate-concurrent-resolution'],
+]);
+
 /**
  * URL allowlist for href attributes fed by external data (source_url etc.).
  * Permits absolute http/https and same-page #anchors; everything else
@@ -85,6 +91,9 @@ export function safeJson(value: unknown): string {
 export function safeUrl(url: unknown, fallback = '#'): string {
   if (url === null || url === undefined) return fallback;
   const s = String(url);
+  // Older summary rows store API type codes in public Congress.gov links.
+  const m = /^(https:\/\/www\.congress\.gov\/bill\/\d+(?:st|nd|rd|th)-congress\/)([a-z]+)(\/[1-9]\d*)$/.exec(s);
+  if (m && resolutionPaths.has(m[2])) return m[1] + resolutionPaths.get(m[2]) + m[3];
   if (/^#[\w-]*$/.test(s)) return s;
   if (/^https?:\/\//i.test(s)) return s;
   return fallback;
@@ -234,8 +243,6 @@ interface TradeRow {
 }
 
 // Deterministic 0-100 intensity from the strongest pair in a TradeRow.
-// Mirrors the trade-analyst scoring rubric so render weights and agent
-// findings stay consistent. Output mapped to low/medium/high CSS classes.
 type Intensity = 'low' | 'medium' | 'high';
 
 function rowIntensityScore(row: TradeRow): number {
@@ -243,7 +250,6 @@ function rowIntensityScore(row: TradeRow): number {
   let best = 0;
   for (const v of candidates) {
     const onCmte = v.member_on_bill_committee;
-    const ticker = (v as any).bill_mentions_ticker === true;
     const days = v.days_before_vote;
     let s = 0;
     if (days === 0 && onCmte) s = 100;
@@ -252,7 +258,6 @@ function rowIntensityScore(row: TradeRow): number {
     else if (days <= 3)       s = 80;
     else if (onCmte)          s = 70;
     else                      s = 50;
-    if (ticker) s += 5;  // small bump for direct ticker mention
     if (s > best) best = s;
   }
   return best;
@@ -429,7 +434,6 @@ footer a { color: var(--fg-dim); }
 .tag.before { color: #f7c948; border-color: rgba(247,201,72,0.4); background: rgba(247,201,72,0.06); }
 .tag.same-day { color: var(--accent); border-color: var(--accent); }
 .tag.after { color: var(--fg-muted); border-color: var(--fg-muted); opacity: 0.7; }
-.tag.bill-match { color: #4caf7d; border-color: rgba(76,175,125,0.4); background: rgba(76,175,125,0.06); cursor: help; }
 .section-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .section-tab { padding: 6px 14px; font: inherit; font-size: 13px; color: var(--fg-dim); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
 .section-tab.active { color: var(--fg); border-bottom-color: var(--accent); }
@@ -655,9 +659,6 @@ async function buildIndex(): Promise<void> {
         ? ` · ${esc(t.closestJurisdiction.member_committee_role)}` : '';
       signals.push(`<span class="tag jurisdiction" title="${esc(t.closestJurisdiction.bill_committees ?? '')}">on committee${roleExtra}</span>`);
     }
-    if ((t.closest as any).bill_mentions_ticker) {
-      signals.push(`<span class="tag bill-match" title="Bill summary mentions ${esc(t.ticker ?? '')}">ticker in bill</span>`);
-    }
 
     const jurisdictionVote = t.closestJurisdiction && t.closestJurisdiction !== t.closest
       ? `<div style="margin-top:3px;font-size:11px;" class="dim">Committee vote: <a class="row-link" href="${esc(safeUrl(t.closestJurisdiction.bill_source_url ?? t.closestJurisdiction.vote_source_url))}" target="_blank" rel="noopener">${t.closestJurisdiction.bill_title ? `<strong>${esc(t.closestJurisdiction.bill_title)}</strong>` : esc((t.closestJurisdiction.vote_question ?? '').slice(0, 60))}</a> <span class="tag before" style="font-size:10px;">${t.closestJurisdiction.days_before_vote}d</span></div>` : '';
@@ -725,7 +726,7 @@ ${strongestBlock}
 <p class="lede"><a class="row-link" href="network.html">→ Co-sponsorship network</a> — who introduces bills together across the loaded corpus.</p>
 
 <h2>Trades before votes — discretionary equities only</h2>
-<p class="lede">Discretionary equity trades (stocks, options) made <em>before</em> a vote by the same member within 30 days. T-bills, ETFs, index funds, municipal bonds, and mutual funds excluded. One row per trade — sorted by committee jurisdiction overlap, then by days before vote. <span class="tag jurisdiction">on committee</span> means the member sat on a committee that handled that bill. <span class="tag bill-match">ticker in bill</span> means the bill summary mentions the traded ticker.</p>
+<p class="lede">Discretionary equity trades (stocks, options) made <em>before</em> a vote by the same member within 30 days. T-bills, ETFs, index funds, municipal bonds, and mutual funds excluded. One row per trade — sorted by committee jurisdiction overlap, then by days before vote. <span class="tag jurisdiction">on committee</span> means the member sat on a committee that handled that bill.</p>
 ${trades.length === 0
   ? '<div class="notice">No focused trade-vote pairs in DB yet. Run <code>npx tsx agents/pipeline.ts --load-pfd 2024</code> first.</div>'
   : `<div class="filter-bar" id="trades-filter">
@@ -1138,7 +1139,6 @@ interface ActivityGlance {
   billsSponsored: number;
   topDonorType: string | null;
   distinctTickers: number;   // distinct tickers in pfd_transactions for this cycle
-  tradesNearRelatedVote: number; // distinct trades within 14d of a related vote (ticker mention OR committee jurisdiction)
 }
 
 async function fetchActivityGlance(memberId: string): Promise<ActivityGlance> {
@@ -1199,20 +1199,8 @@ async function fetchActivityGlance(memberId: string): Promise<ActivityGlance> {
   `, [memberId, CYCLE_START, CYCLE_END]);
   const dtcRow = (await dtcR.getRowObjects())[0] as any;
 
-  // Spec metric: distinct trades within 14 days of a related vote, where
-  // "related" means the bill summary names the traded ticker OR the trader
-  // sits on a committee with jurisdiction over the bill. Counts unique
-  // (filing, asset/ticker) trades, not pair rows.
-  const relR = await conn.run(`
-    SELECT count(DISTINCT (trade_filing_id || '|' || COALESCE(asset,'') || '|' || COALESCE(ticker,''))) AS n
-    FROM v_suspicious_trades
-    WHERE member_id = ?
-      AND tx_date >= ?::DATE AND tx_date < ?::DATE
-      AND days_abs <= 14
-      AND (bill_mentions_ticker = TRUE OR member_on_bill_committee = TRUE)
-  `, [memberId, CYCLE_START, CYCLE_END]);
-  const relRow = (await relR.getRowObjects())[0] as any;
-
+  // A word match in prose cannot establish that a bill names an issuer.
+  // Withhold the combined count until issuer references have evidence.
   return {
     trades:           Number(row.trades ?? 0),
     tradeVolume:      Number(row.trade_volume ?? 0),
@@ -1220,7 +1208,6 @@ async function fetchActivityGlance(memberId: string): Promise<ActivityGlance> {
     billsSponsored:   Number(row.bills_sponsored ?? 0),
     topDonorType:     dtRow ? String(dtRow.donor_type) : null,
     distinctTickers:  Number(dtcRow.n ?? 0),
-    tradesNearRelatedVote: Number(relRow?.n ?? 0),
   };
 }
 
@@ -1236,7 +1223,6 @@ function renderActivityGlance(g: ActivityGlance): string {
   ${cell('Bills sponsored (all-time)', g.billsSponsored.toLocaleString())}
   ${cell('Top donor type',           g.topDonorType ?? '—')}
   ${cell('Distinct tickers traded',  g.distinctTickers.toLocaleString())}
-  ${cell('Trades within 14d of related vote', g.tradesNearRelatedVote.toLocaleString())}
 </div>
 `;
 }
@@ -1440,7 +1426,7 @@ async function fetchMoneyVotes(memberSlug: string): Promise<MoneyVotesData> {
 async function renderPatterns(memberSlug: string): Promise<string> {
   const conn = await getDb();
   const res = await conn.run(
-    `SELECT pattern, finding, intensity, citing_json, dates_json,
+    `SELECT pattern, finding, intensity, citing_json, dates_json, CAST(CAST(detected_at AS DATE) AS VARCHAR) AS run_day,
             null_model, observed, expected, p_value, z_score, n_perm
        FROM pattern_hits WHERE member = ?
       ORDER BY z_score DESC NULLS LAST, intensity DESC, detected_at DESC, pattern ASC`,
@@ -1450,7 +1436,7 @@ async function renderPatterns(memberSlug: string): Promise<string> {
 
   if (rows.length === 0) {
     return `
-<p class="muted">No patterns detected at current thresholds.</p>`;
+<p class="muted">No stored flags are available for this profile.</p>`;
   }
 
   const cards = rows
@@ -1512,6 +1498,7 @@ async function renderPatterns(memberSlug: string): Promise<string> {
           <div class="tc-asset">${esc(label)}</div>
           <div class="tc-meta">${esc(span)}</div>
         </div>
+        <div class="fc-mech">Analyzed ${esc(r.run_day)}</div>
         <div class="fc-why">${esc(String(r.finding))}</div>
         ${mechHtml}
         <div class="fc-conf"><strong>${esc(conf.lead)}</strong></div>
@@ -1523,7 +1510,7 @@ async function renderPatterns(memberSlug: string): Promise<string> {
     .join('\n');
 
   return `
-<p class="lede" style="margin-bottom:12px;">Each flag describes its rule and lists the records it cites. Visual weight can reflect the number and type of matches. <a class="row-link" href="../methodology.html">How patterns are measured →</a></p>
+<p class="lede" style="margin-bottom:12px;">Each flag reflects the records available on its analysis date. Later filings and votes may change the totals. Visual weight can reflect the number and type of matches. <a class="row-link" href="../methodology.html">How patterns are measured →</a></p>
 ${cards}`;
 }
 
@@ -1580,12 +1567,12 @@ async function renderOutsideSpending(m: MemberDetail, cycles: number[]): Promise
   // Every cycle failed: the empty shell would claim "no independent-expenditure
   // spending found", which the DB contradicts. Say what actually happened.
   if (outcome.kind === 'total') {
-    return sectionShell('sec-outside-spending', 'Outside spending (Super PACs)', unavailableBlock);
+    return sectionShell('sec-outside-spending', 'Outside spending', unavailableBlock);
   }
 
   if (reports.length === 0) {
     return outcome.kind === 'partial'
-      ? sectionShell('sec-outside-spending', 'Outside spending (Super PACs)', unavailableBlock)
+      ? sectionShell('sec-outside-spending', 'Outside spending', unavailableBlock)
       : outsideSpendingEmptyShell('no-ie');
   }
 
@@ -1594,7 +1581,7 @@ async function renderOutsideSpending(m: MemberDetail, cycles: number[]): Promise
     const realFunders = (funders ?? []).filter(f => !f.isPassthrough);
     const fundersHtml = realFunders.length > 0
       ? `<div class="dim" style="font-size:11px; margin-top:4px;">
-           Top funders: ${realFunders.slice(0, 3).map(f =>
+           Funders shown in Schedule A include ${realFunders.slice(0, 3).map(f =>
              `${esc(f.contributorName)} <span class="muted">${fmtMoney(f.amount)}</span>`
            ).join(' · ')}
          </div>`
@@ -1614,11 +1601,11 @@ async function renderOutsideSpending(m: MemberDetail, cycles: number[]): Promise
     const funders = report.topFunders ?? {};
 
     const supportingBlock = supportingTop.length === 0
-      ? `<p class="muted">No supporting independent expenditure in ${cycle} cycle.</p>`
+      ? `<p class="muted">No supporting spending appears in the loaded ${cycle} records.</p>`
       : `<div class="pac-list">${supportingTop.map(p => fmtPac(p, funders[p.committeeId])).join('')}</div>`;
 
     const opposingBlock = opposingTop.length === 0
-      ? `<p class="muted">No opposing independent expenditure in ${cycle} cycle.</p>`
+      ? `<p class="muted">No opposing spending appears in the loaded ${cycle} records.</p>`
       : `<div class="pac-list">${opposingTop.map(p => fmtPac(p, funders[p.committeeId])).join('')}</div>`;
 
     return `<div class="ie-cycle">
@@ -1627,17 +1614,18 @@ async function renderOutsideSpending(m: MemberDetail, cycles: number[]): Promise
   <span class="pac-side support">Supporting: ${fmtMoney(report.totalSupporting)}</span>
   <span class="pac-side oppose">Opposing: ${fmtMoney(report.totalOpposing)}</span>
 </div>
-<h4 style="margin-top:12px;">Supporting Super PACs</h4>
+<h4 style="margin-top:12px;">Top spenders supporting the candidate</h4>
 ${supportingBlock}
-<h4 style="margin-top:12px;">Opposing Super PACs</h4>
+<h4 style="margin-top:12px;">Top spenders opposing the candidate</h4>
 ${opposingBlock}
 </div>`;
   }).join('');
 
-  return sectionShell('sec-outside-spending', 'Outside spending (Super PACs)', `
+  return sectionShell('sec-outside-spending', 'Outside spending', `
 <p class="lede" style="margin-bottom:8px;">
-  Independent expenditure for or against ${esc(m.name)}, by election cycle.
-  Uncapped, not coordinated with the candidate. Funders shown where Schedule A is available.
+  FEC records show independent spending for or against ${esc(m.name)} by election cycle.
+  Totals include all reported spenders in the loaded records. Each list shows up to three.
+  Funders shown in Schedule A contributed to the spender. The records do not link those contributions to a specific expenditure.
 </p>
 ${unavailableBlock}
 ${cycleBlocks}
@@ -1754,9 +1742,6 @@ export async function buildMemberPage(m: MemberDetail): Promise<void> {
         const roleExtra = v.member_committee_role && v.member_committee_role !== 'member'
           ? ` · ${esc(v.member_committee_role)}` : '';
         signals.push(`<span class="tag jurisdiction" title="${esc(v.bill_committees ?? '')}">on committee${roleExtra}</span>`);
-      }
-      if ((v as any).bill_mentions_ticker) {
-        signals.push(`<span class="tag bill-match" title="Bill summary mentions ${esc(t.ticker ?? '')}">bill mentions ticker</span>`);
       }
       const signalHtml = signals.length ? `<span style="margin-left:4px;">${signals.join(' ')}</span>` : '';
 

@@ -31,6 +31,21 @@
       "dataThrough": "2026-11-19"
     },
     {
+      "slug": "jared-moskowitz",
+      "name": "Jared Moskowitz",
+      "party": "Democrat",
+      "chamber": "house",
+      "state": "FL",
+      "stats": {
+        "trades": 466,
+        "votes": 1958,
+        "sponsored": 37,
+        "cosponsored": 826,
+        "donors": 100
+      },
+      "dataThrough": "2026-12-11"
+    },
+    {
       "slug": "josh-gottheimer",
       "name": "Josh Gottheimer",
       "party": "Democrat",
@@ -134,6 +149,21 @@
         "donors": 100
       },
       "dataThrough": "2026-11-20"
+    },
+    {
+      "slug": "susie-lee",
+      "name": "Susie Lee",
+      "party": "Democrat",
+      "chamber": "house",
+      "state": "NV",
+      "stats": {
+        "trades": 113,
+        "votes": 1988,
+        "sponsored": 96,
+        "cosponsored": 1315,
+        "donors": 100
+      },
+      "dataThrough": "2026-12-11"
     }
   ]
 }
