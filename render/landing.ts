@@ -39,8 +39,8 @@ const STAT_LABELS: [keyof PublishedMemberStats, string][] = [
 ];
 
 const LEDE =
-  'Explore disclosed trades, recorded votes, bill sponsorships, and campaign ' +
-  'finance records for a small set of members of Congress.';
+  'Choose a profile to compare disclosed trades with recorded votes, bills and campaign ' +
+  'finance records. Follow the links to check the evidence.';
 
 const BETA =
   'Public beta. Counts reflect the records loaded into this snapshot. Coverage ' +
@@ -98,7 +98,7 @@ export function renderLanding(manifest: PublishedManifest): string {
 <meta name="description" content="${esc(LEDE)}">
 <style>
 :root {
-  --bg: #0d0e1a; --fg: #eceef8; --fg-dim: #9aa0bf; --fg-muted: #5d6280;
+  --bg: #0d0e1a; --fg: #eceef8; --fg-dim: #9aa0bf; --fg-muted: #a3a9bf;
   --glass: rgba(236,238,248,0.045);
   --glass-line: rgba(236,238,248,0.12);
   --glass-hi: rgba(236,238,248,0.09);
@@ -137,7 +137,7 @@ h1, h2, .wordmark, .motto {
 }
 .wordmark { font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; }
 .motto { color: var(--fg-dim); font-size: 14px; font-style: italic; font-weight: 400; }
-.hero { padding: 82px 0 54px; }
+.hero { padding: 44px 0 36px; }
 .hero h1 {
   margin: 0 0 22px; font-size: clamp(34px, 6vw, 54px); line-height: 1.08;
   letter-spacing: -0.02em; max-width: 700px;
@@ -197,18 +197,34 @@ footer {
 footer { animation-delay: 0.22s; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hero, .published, .method, footer { animation: none; } }
+nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px 20px; margin-bottom:32px; }
+nav a { display:flex; align-items:center; min-height:46px; border-top:1px solid var(--glass-line); color:var(--fg); text-decoration:none; }
+nav a:hover { text-decoration:underline; }
+a:focus-visible { outline:3px solid #9bcdff; outline-offset:3px; }
+a { scroll-margin-top:90px; }
+@media(max-width:600px) {
+  .frame { padding-inline:16px; }
+  .masthead { padding:12px; }
+  .hero { padding:26px 0; }
+  .hero h1 { font-size:30px; }
+  nav { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:14px; gap:0 12px; }
+  .card { padding:18px; margin:16px 0; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .stat dt { letter-spacing:.05em; }
+}
 </style>
 </head>
 <body>
 <div class="frame">
   <header class="masthead">
     <span class="wordmark">CivicLens</span>
-    <span class="motto">Patterns, not verdicts.</span>
+    <a class="motto" href="methodology.html">Methodology</a>
   </header>
   <section class="hero">
-    <h1>The congressional paper trail, reconstructed.</h1>
+    <h1>What did members of Congress trade and how did they vote?</h1>
     <p class="standfirst">${esc(LEDE)}</p>
   </section>
+  <nav aria-label="Jump to a profile">${manifest.members.map(m => `<a href="members/${m.slug}.html">${esc(m.name)}</a>`).join('')}</nav>
   <section class="published">
     <div class="rulehead">
       <span class="label">Published record</span>

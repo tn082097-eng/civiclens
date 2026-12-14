@@ -155,14 +155,33 @@ footer a { color: var(--fg-dim); }
 .how-to-read { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin: 12px 0 28px; }
 .how-to-read ul { margin: 8px 0 0; padding-left: 18px; }
 .how-to-read li { margin-bottom: 4px; font-size: 13px; color: var(--fg-dim); }
+
+:root { --fg-muted: #aaa28f; }
+nav { display:flex; flex-wrap:wrap; gap:0 1.15rem; border-bottom:1px solid var(--line); }
+nav a { display:flex; align-items:center; min-height:44px; color:var(--fg); font-size:14px; text-underline-offset:4px; }
+#sec-identity { font-size:clamp(28px,4vw,40px); margin-top:24px; }
+[id^="sec-"] { scroll-margin-top:16px; }
+.section-tabs { flex-wrap:wrap; }
+.section-tab { min-height:44px; }
+@media(max-width:600px) {
+  header { padding:16px; }
+  main { padding-top:8px; }
+  .glance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .row-link { font-size:14px; }
+}
 </style>
+<noscript><style>
+.section-tabs, a[href="#all-trades-tab"], #tl-wrap, #tl-wrap + div, #sec-timeline + p { display:none; }
+#all-trades-panel { display:block; }
+</style></noscript>
 </head>
 <body>
 <header>
   <h1>CivicLens</h1>
-  <div class="sub"><a href="../index.html">Corpus</a> · Mitch McConnell</div>
+  <div class="sub"><a href="../index.html">All profiles</a> · Mitch McConnell</div>
 </header>
 <main>
+<nav aria-label="Profile sections"><a href="#sec-glance">Overview</a><a href="#sec-receipts">Trade timing</a><a href="#sec-trades">Trades &amp; bills</a><a href="#sec-donors">Donors</a><a href="#sec-outside-spending">Outside spending</a><a href="#sec-patterns">Patterns</a><a href="../methodology.html">Methodology</a></nav>
 <h2 id="sec-identity">Mitch McConnell</h2>
 <div class="kv">
     <div class="k">Party</div>            <div><span class="tag p-r">Republican</span></div>
@@ -171,15 +190,15 @@ footer a { color: var(--fg-dim); }
     <div class="k">Bioguide</div>         <div><span class="muted">M000355</span></div>
     <div class="k">FEC candidate</div>    <div><span class="muted">S2KY00012</span></div>
   </div>
-<p class="lede">Senator from KY (Republican), in Congress since 1985, currently serving in the 119th Congress. Source: congress.gov/member/M000355.</p>
+<p class="lede">Senator from KY (Republican), in Congress since 1985, currently serving in the 119th Congress. Source: <a class="member" href="https://www.congress.gov/member/M000355">Congress.gov</a>.</p>
 
 <h2 id="sec-glance">Activity at a glance</h2>
 
-<p class="lede" style="margin-bottom:8px;">119th Congress, 2025–2027 cycle. Roll-call records cover the loaded snapshot and include recorded absences.</p>
+<p class="lede" style="margin-bottom:8px;">119th Congress, 2025–2027 cycle. Counts use available records for this cycle unless labeled otherwise. Roll calls include recorded absences. Trade volume uses estimates from disclosed ranges. Donor type uses all loaded cycles.</p>
 <div class="glance-grid">
   <div class="glance-cell"><div class="glance-value">9</div><div class="glance-label">Trades</div></div>
-  <div class="glance-cell"><div class="glance-value">$121.0K</div><div class="glance-label">Trade volume</div></div>
-  <div class="glance-cell"><div class="glance-value">938</div><div class="glance-label">Roll calls in snapshot</div></div>
+  <div class="glance-cell"><div class="glance-value">$121.0K</div><div class="glance-label">Estimated trade volume</div></div>
+  <div class="glance-cell"><div class="glance-value">938</div><div class="glance-label">Roll calls in this cycle</div></div>
   <div class="glance-cell"><div class="glance-value">539</div><div class="glance-label">Bills sponsored (all-time)</div></div>
   <div class="glance-cell"><div class="glance-value">pac</div><div class="glance-label">Top donor type</div></div>
   <div class="glance-cell"><div class="glance-value">2</div><div class="glance-label">Distinct tickers traded</div></div>
@@ -188,7 +207,7 @@ footer a { color: var(--fg-dim); }
 
 <section class="receipts" id="sec-receipts"><h2>Trade–vote timing</h2><p class="coverage">713 of 1,693 roll-call votes are linked to a specific bill in this snapshot. 23 disclosed trades · 19 theme-mappable · 60 theme-matched receipts.</p><div class="receipt-distribution"><p class="distribution-meta">60 scored pairs across this member's own shuffled calendars.</p><svg class="receipt-histogram" viewBox="0 0 480 72" role="img" aria-label="Distribution of 60 shuffled-calendar comparisons from zero to one"><rect class="hist-bar rare" x="1" y="20" width="22" height="52"/><rect class="hist-bar" x="25" y="56" width="22" height="16"/><rect class="hist-bar" x="49" y="53" width="22" height="19"/><rect class="hist-bar" x="73" y="71" width="22" height="1"/><rect class="hist-bar" x="97" y="61" width="22" height="11"/><rect class="hist-bar" x="121" y="67" width="22" height="5"/><rect class="hist-bar" x="145" y="67" width="22" height="5"/><rect class="hist-bar" x="169" y="71" width="22" height="1"/><rect class="hist-bar" x="193" y="69" width="22" height="3"/><rect class="hist-bar" x="217" y="67" width="22" height="5"/><rect class="hist-bar" x="241" y="25" width="22" height="47"/><rect class="hist-bar" x="265" y="71" width="22" height="1"/><rect class="hist-bar" x="289" y="71" width="22" height="1"/><rect class="hist-bar" x="313" y="71" width="22" height="1"/><rect class="hist-bar" x="337" y="71" width="22" height="1"/><rect class="hist-bar" x="361" y="71" width="22" height="1"/><rect class="hist-bar" x="385" y="71" width="22" height="1"/><rect class="hist-bar" x="409" y="71" width="22" height="1"/><rect class="hist-bar" x="433" y="71" width="22" height="1"/><rect class="hist-bar" x="457" y="71" width="22" height="1"/></svg><p class="distribution-axis"><span>shorter gap</span><span>typical pair: 0.11</span><span>longer gap</span></p><p class="distribution-verdict">About 3 pairs this close would be expected by chance. Observed: 19. <strong>More than chance predicts.</strong></p></div><p class="receipt-cap">Showing the 20 shortest-gap pairs of 60. The full distribution is above.</p><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>1 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00101.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/3">A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Internal Revenue Service relating to &quot;Gross Proceeds Reporting by Brokers That Regularly Provide Services Effectuating Digital Asset Sales&quot;.</a> (2025-03-04) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>1 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00102.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/3">A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Internal Revenue Service relating to &quot;Gross Proceeds Reporting by Brokers That Regularly Provide Services Effectuating Digital Asset Sales&quot;.</a> (2025-03-04) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>1 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00103.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/28">A joint resolution disapproving the rule submitted by the Bureau of Consumer Financial Protection relating to &quot;Defining Larger Participants of a Market for General-Use Digital Consumer Payment Applications&quot;.</a> (2025-03-04) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>2 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00106.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/28">A joint resolution disapproving the rule submitted by the Bureau of Consumer Financial Protection relating to &quot;Defining Larger Participants of a Market for General-Use Digital Consumer Payment Applications&quot;.</a> (2025-03-05) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>23 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00150.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/hjres/25">Providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Internal Revenue Service relating to &quot;Gross Proceeds Reporting by Brokers That Regularly Provide Services Effectuating Digital Asset Sales&quot;.</a> (2025-03-26) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>23 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00151.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/hjres/25">Providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Internal Revenue Service relating to &quot;Gross Proceeds Reporting by Brokers That Regularly Provide Services Effectuating Digital Asset Sales&quot;.</a> (2025-03-26) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>23 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00152.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/18">A joint resolution disapproving the rule submitted by the Bureau of Consumer Financial Protection relating to &quot;Overdraft Lending: Very Large Financial Institutions&quot;.</a> (2025-03-26) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>24 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00153.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/18">A joint resolution disapproving the rule submitted by the Bureau of Consumer Financial Protection relating to &quot;Overdraft Lending: Very Large Financial Institutions&quot;.</a> (2025-03-27) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>64 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00233.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/13">A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Office of the Comptroller of the Currency of the Department of the Treasury relating to the review of applications under the Bank Merger Act.</a> (2025-05-06) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>65 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00237.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/sjres/13">A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Office of the Comptroller of the Currency of the Department of the Treasury relating to the review of applications under the Bank Merger Act.</a> (2025-05-07) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>66 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00240.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-05-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>77 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00262.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-05-19) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>79 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00263.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-05-21) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>100 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00305.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-06-11) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>101 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00309.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-06-12) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>101 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00310.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-06-12) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>101 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00311.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-06-12) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>101 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00312.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-06-12) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/07155f69-e46a-49db-8341-66a2fab74c3c/">purchase WFC</a> on 2025-03-03 — <b>106 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00318.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1582">Guiding and Establishing National Innovation for U.S. Stablecoins Act or the GENIUS Act</a> (2025-06-17) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://efdsearch.senate.gov/search/view/ptr/30986bcb-c94b-406a-8c4c-2927590e1d22/">purchase WFC</a> on 2025-12-01 — <b>10 days later</b> → <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00644.xml">voted</a> on <a href="https://www.congress.gov/bill/119th-congress/senate-bill/3385">Lower Health Care Costs Act</a> (2025-12-11) · <span class="rarity rarity-ordinary">consistent with chance</span></article></section>
 <h2 id="sec-coherence">Per-theme coherence</h2>
-<p class="muted">Not computed yet.</p>
+<p class="muted">This beta does not include a per-theme coherence score.</p>
 <h2 id="sec-money-votes">Money &amp; votes</h2>
 <p class="lede">Campaign money mapped to tradable-sector themes, next to the focused bills this member sponsored in the same theme. Unmapped money (labor, ideology, lawyers, retired, public-sector) is excluded by construction — shares are of $318.1K in mapped industry contributions.</p>
 <div class="table-scroll" role="region" aria-label="Donor theme records" tabindex="0"><table>
@@ -277,6 +296,7 @@ footer a { color: var(--fg-dim); }
 <p class="muted" style="font-style:italic;">Not yet computed: the statistical money–vote timing analysis — whether legislative activity clusters around donations beyond what chance predicts — is still in validation and has produced no results for any member. Shared sector concentration is context, not a timing claim, and implies no causation.</p>
 <h2 id="sec-timeline">Timeline</h2>
 <p class="lede" style="margin-bottom:8px;">Votes (circles, top row) and trades (diamonds, bottom row) plotted on the same axis. Hover for detail. One dot per month — most significant vote shown (Nay preferred over Yea).</p>
+<noscript><p>The interactive timeline requires JavaScript. See <a class="row-link" href="#sec-receipts">trade timing</a> or <a class="row-link" href="#sec-trades">the trade table</a>.</p></noscript>
 <div id="tl-wrap" style="position:relative;width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:8px;background:#080a0d;">
   <svg id="tl-svg" style="display:block;min-width:900px;"></svg>
   <div id="tl-tip" style="position:fixed;display:none;background:#1e2229;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:12px;color:var(--fg);pointer-events:none;max-width:320px;z-index:999;line-height:1.5;"></div>
@@ -1246,7 +1266,8 @@ footer a { color: var(--fg-dim); }
         </div>
       </div><div class="dim" style="font-size:11px;margin-top:4px;">+13 more votes in window</div></div></div>
 </div>
-<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="tabs-mitch-mcconnell" data-panel="all" hidden>
+<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="tabs-mitch-mcconnell" data-panel="all">
+<noscript><h3>All trades (23)</h3></noscript>
 <div class="table-scroll" role="region" aria-label="Trade disclosure records" tabindex="0"><table>
 <thead><tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount band</th><th>Holder</th><th>Sub-account</th><th>Source</th></tr></thead>
 <tbody>
@@ -1637,22 +1658,22 @@ function tradeTabKey(event) {
 <thead><tr><th>Peer</th><th class="num">Shared donors</th><th class="num">Combined amount</th></tr></thead>
 <tbody>
   <tr>
-    <td><a class="member" href="frank-lucas.html">Frank Lucas</a></td>
+    <td>Frank Lucas</td>
     <td class="num">1</td>
     <td class="num">$22.5K</td>
   </tr>
   <tr>
-    <td><a class="member" href="john-thune.html">John Thune</a></td>
+    <td>John Thune</td>
     <td class="num">1</td>
     <td class="num">$20.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="rand-paul.html">Rand Paul</a></td>
+    <td>Rand Paul</td>
     <td class="num">1</td>
     <td class="num">$20.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="tommy-tuberville.html">Tommy Tuberville</a></td>
+    <td>Tommy Tuberville</td>
     <td class="num">1</td>
     <td class="num">$20.0K</td>
   </tr>
@@ -1672,12 +1693,12 @@ function tradeTabKey(event) {
     <td class="num">$15.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="bill-foster.html">Bill Foster</a></td>
+    <td>Bill Foster</td>
     <td class="num">1</td>
     <td class="num">$10.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="brett-guthrie.html">Brett Guthrie</a></td>
+    <td>Brett Guthrie</td>
     <td class="num">1</td>
     <td class="num">$10.0K</td>
   </tr></tbody>
@@ -1723,13 +1744,13 @@ function tradeTabKey(event) {
       </div>
 <h2 id="sec-cosponsor">Co-sponsorship</h2>
 
-<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus. <a class="row-link" href="../network.html">→ Full co-sponsorship network</a></p>
+<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus.</p>
 <div class="table-scroll" role="region" aria-label="Co-sponsorship peers" tabindex="0">
 <table>
   <thead><tr><th>Peer</th><th class="num">Shared bills</th></tr></thead>
   <tbody>
     <tr>
-      <td><a class="member" href="john-cornyn.html">John Cornyn</a> <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
+      <td>John Cornyn <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
       <td class="num">690</td>
     </tr>
     <tr>
@@ -1737,21 +1758,21 @@ function tradeTabKey(event) {
       <td class="num">564</td>
     </tr>
     <tr>
-      <td><a class="member" href="lindsey-graham.html">Lindsey Graham</a> <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
+      <td>Lindsey Graham <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
       <td class="num">562</td>
     </tr>
     <tr>
-      <td><a class="member" href="john-thune.html">John Thune</a> <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
+      <td>John Thune <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
       <td class="num">558</td>
     </tr>
     <tr>
-      <td><a class="member" href="chuck-schumer.html">Chuck Schumer</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Chuck Schumer <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">478</td>
     </tr></tbody>
 </table>
 </div>
 
-<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← back to corpus</a></p>
+<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← All profiles</a></p>
 </main>
 <footer>
 Sources include Congress.gov, House Clerk and Senate roll-call records, OpenFEC, and House and Senate trade disclosures.

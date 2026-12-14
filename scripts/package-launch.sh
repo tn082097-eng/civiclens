@@ -18,9 +18,7 @@
 # DB is newer than a member's verified render — stats and page content must
 # come from the same snapshot.
 #
-# Known internal links that intentionally resolve to the 404 beta notice:
-# peer-member pages (Shared-donor peers + Co-sponsorship tables) and
-# network.html (cosponsor lede). "<- back to corpus" resolves to the landing.
+# Public profiles link only to roster peers. Other names remain visible as text.
 #
 # Fails loudly if a verified source page is missing or stale. Re-run after
 # any re-verified rebuild; then commit the diff (or the lack of one).

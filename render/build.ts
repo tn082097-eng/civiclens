@@ -36,7 +36,7 @@ import type { SuperPacIEReport, SuperPacIE, SuperPacFunder } from '../lib/types.
 import type { ThemeGapReceipts } from '../lib/schemas.js';
 import { SITE_DIR } from '../lib/paths.js';
 import {
-  assembleMemberBody, reservedStub, sectionShell,
+  assembleMemberBody, sectionShell,
   renderMoneyVotesSection, renderStoredTradeActivity,
   type MoneyVotesData, type MoneyVotesTheme,
 } from './member-sections.js';
@@ -465,14 +465,43 @@ footer a { color: var(--fg-dim); }
 .how-to-read li { margin-bottom: 4px; font-size: 13px; color: var(--fg-dim); }
 `;
 
-function layout(title: string, breadcrumb: string, body: string): string {
+const PROFILE_STYLE = `
+:root { --fg-muted: #aaa28f; }
+nav { display:flex; flex-wrap:wrap; gap:0 1.15rem; border-bottom:1px solid var(--line); }
+nav a { display:flex; align-items:center; min-height:44px; color:var(--fg); font-size:14px; text-underline-offset:4px; }
+#sec-identity { font-size:clamp(28px,4vw,40px); margin-top:24px; }
+[id^="sec-"] { scroll-margin-top:16px; }
+.section-tabs { flex-wrap:wrap; }
+.section-tab { min-height:44px; }
+@media(max-width:600px) {
+  header { padding:16px; }
+  main { padding-top:8px; }
+  .glance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .row-link { font-size:14px; }
+}
+`;
+
+export function profileNavigation(): string {
+  const slots = [
+    ['glance', 'Overview'], ['receipts', 'Trade timing'], ['trades', 'Trades &amp; bills'],
+    ['donors', 'Donors'], ['outside-spending', 'Outside spending'], ['patterns', 'Patterns'],
+  ];
+  const links = slots.map(([id, label]) => `<a href="#sec-${id}">${label}</a>`);
+  return `<nav aria-label="Profile sections">${links.join('')}<a href="../methodology.html">Methodology</a></nav>`;
+}
+
+function layout(title: string, breadcrumb: string, body: string, profile = false): string {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<style>${STYLE}</style>
+<style>${STYLE}${profile ? PROFILE_STYLE : ''}</style>${profile ? `
+<noscript><style>
+.section-tabs, a[href="#all-trades-tab"], #tl-wrap, #tl-wrap + div, #sec-timeline + p { display:none; }
+#all-trades-panel { display:block; }
+</style></noscript>` : ''}
 </head>
 <body>
 <header>
@@ -1199,11 +1228,11 @@ function renderActivityGlance(g: ActivityGlance): string {
   const cell = (label: string, value: string) =>
     `<div class="glance-cell"><div class="glance-value">${value}</div><div class="glance-label">${esc(label)}</div></div>`;
   return `
-<p class="lede" style="margin-bottom:8px;">${CURRENT_CONGRESS}th Congress, ${CYCLE_START.slice(0,4)}–${CYCLE_END.slice(0,4)} cycle. Roll-call records cover the loaded snapshot and include recorded absences.</p>
+<p class="lede" style="margin-bottom:8px;">${CURRENT_CONGRESS}th Congress, ${CYCLE_START.slice(0,4)}–${CYCLE_END.slice(0,4)} cycle. Counts use available records for this cycle unless labeled otherwise. Roll calls include recorded absences. Trade volume uses estimates from disclosed ranges. Donor type uses all loaded cycles.</p>
 <div class="glance-grid">
   ${cell('Trades',                   g.trades.toLocaleString())}
-  ${cell('Trade volume',             fmtMoney(g.tradeVolume))}
-  ${cell('Roll calls in snapshot',   g.votes.toLocaleString())}
+  ${cell('Estimated trade volume',             fmtMoney(g.tradeVolume))}
+  ${cell('Roll calls in this cycle',   g.votes.toLocaleString())}
   ${cell('Bills sponsored (all-time)', g.billsSponsored.toLocaleString())}
   ${cell('Top donor type',           g.topDonorType ?? '—')}
   ${cell('Distinct tickers traded',  g.distinctTickers.toLocaleString())}
@@ -1244,7 +1273,13 @@ async function fetchCosponsorEdgesForMember(memberId: string, limit = 5): Promis
   }));
 }
 
-function renderCosponsorEmbed(edges: CosponsorEdgeForMember[]): string {
+// Only the approved roster is packaged. Other peers are still evidence.
+export function peerLabel(id: string, name: string, published?: ReadonlySet<string>): string {
+  if (published && !published.has(id)) return esc(name);
+  return `<a class="member" href="${memberHref(id)}">${esc(name)}</a>`;
+}
+
+function renderCosponsorEmbed(edges: CosponsorEdgeForMember[], published?: ReadonlySet<string>): string {
   if (edges.length === 0) {
     return `
 <p class="muted">No shared-bill peers in corpus.</p>
@@ -1252,11 +1287,11 @@ function renderCosponsorEmbed(edges: CosponsorEdgeForMember[]): string {
   }
   const rows = edges.map(e => `
     <tr>
-      <td><a class="member" href="${memberHref(e.peer_id)}">${esc(e.peer_name)}</a> ${e.peer_party ? `<span class="tag ${partyClass(e.peer_party)}" style="margin-left:4px;">${esc(e.peer_party)}</span>` : ''}</td>
+      <td>${peerLabel(e.peer_id, e.peer_name, published)} ${e.peer_party ? `<span class="tag ${partyClass(e.peer_party)}" style="margin-left:4px;">${esc(e.peer_party)}</span>` : ''}</td>
       <td class="num">${e.shared_bills}</td>
     </tr>`).join('');
   return `
-<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus. <a class="row-link" href="../network.html">→ Full co-sponsorship network</a></p>
+<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus.${published ? '' : ' <a class="row-link" href="../network.html">→ Full co-sponsorship network</a>'}</p>
 <div class="table-scroll" role="region" aria-label="Co-sponsorship peers" tabindex="0">
 <table>
   <thead><tr><th>Peer</th><th class="num">Shared bills</th></tr></thead>
@@ -1630,7 +1665,8 @@ export async function buildMemberPage(m: MemberDetail): Promise<void> {
     <div class="k">FEC candidate</div>    <div><span class="muted">${esc(m.fec_candidate_id ?? '—')}</span></div>
   </div>`;
 
-  const bio = m.bio_summary ? `<p class="lede">${esc(m.bio_summary)}</p>` : '';
+  const bio = m.bio_summary ? `<p class="lede">${esc(m.bio_summary).replace(/Source: congress\.gov\/member\/([A-Z]\d{6})\.$/, (text, id) =>
+    id === m.bioguide_id ? `Source: <a class="member" href="https://www.congress.gov/member/${id}">Congress.gov</a>.` : text)}</p>` : '';
 
   const tradeActivityBlock = renderStoredTradeActivity(m.trade_activity);
 
@@ -1652,13 +1688,16 @@ export async function buildMemberPage(m: MemberDetail): Promise<void> {
   const revolvingBlock = sectionShell('sec-revolving', 'Former staff and lobbying',
     '<p class="muted">Withheld in this beta while CivicLens verifies which offices the disclosed roles refer to.</p>');
 
+  const manifest: PublishedManifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  const roster = new Set(manifest.members.map(member => member.slug));
+  const published = roster.has(m.member_id) ? roster : undefined;
   const peersBlock = peers.length === 0
     ? '<p class="muted">No shared-donor peers in corpus.</p>'
     : `<div class="table-scroll" role="region" aria-label="Shared donor peers" tabindex="0"><table>
 <thead><tr><th>Peer</th><th class="num">Shared donors</th><th class="num">Combined amount</th></tr></thead>
 <tbody>${peers.map(p => `
   <tr>
-    <td><a class="member" href="${memberHref(p.peer_id)}">${esc(p.peer_name)}</a></td>
+    <td>${peerLabel(p.peer_id, p.peer_name, published)}</td>
     <td class="num">${p.shared_count}</td>
     <td class="num">${fmtMoney(p.combined_amount)}</td>
   </tr>`).join('')}</tbody>
@@ -1775,7 +1814,7 @@ export async function buildMemberPage(m: MemberDetail): Promise<void> {
   const ieCycles = await ieCyclesFor(m.member_id);
   const outsideSpendingBlock = await renderOutsideSpending(
     m, ieCycles.length > 0 ? ieCycles : [CURRENT_FEC_CYCLE]);
-  const cosponsorBlock = renderCosponsorEmbed(cosponsorEdges);
+  const cosponsorBlock = renderCosponsorEmbed(cosponsorEdges, published);
   const patternsBlock = await renderPatterns(m.member_id);
   const glance = await fetchActivityGlance(m.member_id);
   const glanceBlock = renderActivityGlance(glance);
@@ -1795,7 +1834,8 @@ export async function buildMemberPage(m: MemberDetail): Promise<void> {
 <div class="tab-panel active" id="focused-trades-panel" role="tabpanel" aria-labelledby="focused-trades-tab" tabindex="0" data-panel-for="${esc(tabId)}" data-panel="focused">
 ${suspiciousTradesBlock}
 </div>
-<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="${esc(tabId)}" data-panel="all" hidden>
+<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="${esc(tabId)}" data-panel="all">
+<noscript><h3>${tradeTableLabel} (${trades.length})</h3></noscript>
 ${allTradesBlock || '<p class="muted">No trades on record in this snapshot.</p>'}
 </div>
 <script>
@@ -1831,7 +1871,7 @@ function tradeTabKey(event) {
   const identityBlock = `<h2 id="sec-identity">${esc(m.name)}</h2>\n${meta}\n${bio}\n${tradeActivityBlock}`;
   const glanceSection = sectionShell('sec-glance', 'Activity at a glance', glanceBlock);
   const timelineSection = sectionShell('sec-timeline', 'Timeline',
-    `<p class="lede" style="margin-bottom:8px;">Votes (circles, top row) and trades (diamonds, bottom row) plotted on the same axis. Hover for detail. One dot per month — most significant vote shown (Nay preferred over Yea).</p>\n${timelineBlock}`);
+    `<p class="lede" style="margin-bottom:8px;">Votes (circles, top row) and trades (diamonds, bottom row) plotted on the same axis. Hover for detail. One dot per month — most significant vote shown (Nay preferred over Yea).</p>\n<noscript><p>The interactive timeline requires JavaScript. See <a class="row-link" href="#sec-receipts">trade timing</a> or <a class="row-link" href="#sec-trades">the trade table</a>.</p></noscript>\n${timelineBlock}`);
   const tradesSection = sectionShell('sec-trades', 'Trades & bills', tradesInner);
   const donorsSection = sectionShell('sec-donors', 'Top donors (lifetime, 4-cycle FEC union)', donorsBlock);
   const peersSection = sectionShell('sec-peers', 'Shared-donor peers in corpus', peersBlock);
@@ -1842,7 +1882,7 @@ function tradeTabKey(event) {
     'sec-identity': identityBlock,
     'sec-glance': glanceSection,
     'sec-receipts': receiptsBlock,
-    'sec-coherence': reservedStub('sec-coherence', 'Per-theme coherence'),
+    'sec-coherence': sectionShell('sec-coherence', 'Per-theme coherence', '<p class="muted">This beta does not include a per-theme coherence score.</p>'),
     'sec-money-votes': renderMoneyVotesSection(await fetchMoneyVotes(m.member_id)),
     'sec-timeline': timelineSection,
     'sec-trades': tradesSection,
@@ -1852,9 +1892,9 @@ function tradeTabKey(event) {
     'sec-peers': peersSection,
     'sec-patterns': patternsSection,
     'sec-cosponsor': cosponsorSection,
-  }) + '\n<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← back to corpus</a></p>';
+  }) + '\n<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← All profiles</a></p>';
 
-  const html = layout(`CivicLens — ${m.name}`, `<a href="../index.html">Corpus</a> · ${esc(m.name)}`, body);
+  const html = layout(`CivicLens — ${m.name}`, `<a href="../index.html">All profiles</a> · ${esc(m.name)}`, profileNavigation() + '\n' + body, true);
   writeFileSync(resolve(MEMBERS_DIR, `${m.member_id}.html`), html);
   console.log(`  ✓ site/members/${m.member_id}.html  (${donors.length}d ${trades.length}t ${collapsedSuspicious.length} focused trades ${peers.length}peers)`);
 }

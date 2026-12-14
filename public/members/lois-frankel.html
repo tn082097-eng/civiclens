@@ -155,14 +155,33 @@ footer a { color: var(--fg-dim); }
 .how-to-read { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin: 12px 0 28px; }
 .how-to-read ul { margin: 8px 0 0; padding-left: 18px; }
 .how-to-read li { margin-bottom: 4px; font-size: 13px; color: var(--fg-dim); }
+
+:root { --fg-muted: #aaa28f; }
+nav { display:flex; flex-wrap:wrap; gap:0 1.15rem; border-bottom:1px solid var(--line); }
+nav a { display:flex; align-items:center; min-height:44px; color:var(--fg); font-size:14px; text-underline-offset:4px; }
+#sec-identity { font-size:clamp(28px,4vw,40px); margin-top:24px; }
+[id^="sec-"] { scroll-margin-top:16px; }
+.section-tabs { flex-wrap:wrap; }
+.section-tab { min-height:44px; }
+@media(max-width:600px) {
+  header { padding:16px; }
+  main { padding-top:8px; }
+  .glance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .row-link { font-size:14px; }
+}
 </style>
+<noscript><style>
+.section-tabs, a[href="#all-trades-tab"], #tl-wrap, #tl-wrap + div, #sec-timeline + p { display:none; }
+#all-trades-panel { display:block; }
+</style></noscript>
 </head>
 <body>
 <header>
   <h1>CivicLens</h1>
-  <div class="sub"><a href="../index.html">Corpus</a> · Lois Frankel</div>
+  <div class="sub"><a href="../index.html">All profiles</a> · Lois Frankel</div>
 </header>
 <main>
+<nav aria-label="Profile sections"><a href="#sec-glance">Overview</a><a href="#sec-receipts">Trade timing</a><a href="#sec-trades">Trades &amp; bills</a><a href="#sec-donors">Donors</a><a href="#sec-outside-spending">Outside spending</a><a href="#sec-patterns">Patterns</a><a href="../methodology.html">Methodology</a></nav>
 <h2 id="sec-identity">Lois Frankel</h2>
 <div class="kv">
     <div class="k">Party</div>            <div><span class="tag p-d">Democrat</span></div>
@@ -171,15 +190,15 @@ footer a { color: var(--fg-dim); }
     <div class="k">Bioguide</div>         <div><span class="muted">F000462</span></div>
     <div class="k">FEC candidate</div>    <div><span class="muted">H2FL14053</span></div>
   </div>
-<p class="lede">Representative from FL-22 (Democrat), in Congress since 2013, currently serving in the 119th Congress. Source: congress.gov/member/F000462.</p>
+<p class="lede">Representative from FL-22 (Democrat), in Congress since 2013, currently serving in the 119th Congress. Source: <a class="member" href="https://www.congress.gov/member/F000462">Congress.gov</a>.</p>
 
 <h2 id="sec-glance">Activity at a glance</h2>
 
-<p class="lede" style="margin-bottom:8px;">119th Congress, 2025–2027 cycle. Roll-call records cover the loaded snapshot and include recorded absences.</p>
+<p class="lede" style="margin-bottom:8px;">119th Congress, 2025–2027 cycle. Counts use available records for this cycle unless labeled otherwise. Roll calls include recorded absences. Trade volume uses estimates from disclosed ranges. Donor type uses all loaded cycles.</p>
 <div class="glance-grid">
   <div class="glance-cell"><div class="glance-value">0</div><div class="glance-label">Trades</div></div>
-  <div class="glance-cell"><div class="glance-value">$0</div><div class="glance-label">Trade volume</div></div>
-  <div class="glance-cell"><div class="glance-value">689</div><div class="glance-label">Roll calls in snapshot</div></div>
+  <div class="glance-cell"><div class="glance-value">$0</div><div class="glance-label">Estimated trade volume</div></div>
+  <div class="glance-cell"><div class="glance-value">689</div><div class="glance-label">Roll calls in this cycle</div></div>
   <div class="glance-cell"><div class="glance-value">92</div><div class="glance-label">Bills sponsored (all-time)</div></div>
   <div class="glance-cell"><div class="glance-value">pac</div><div class="glance-label">Top donor type</div></div>
   <div class="glance-cell"><div class="glance-value">0</div><div class="glance-label">Distinct tickers traded</div></div>
@@ -188,12 +207,13 @@ footer a { color: var(--fg-dim); }
 
 <section class="receipts" id="sec-receipts"><h2>Trade–vote timing</h2><p class="coverage">1,950 of 1,994 roll-call votes are linked to a specific bill in this snapshot. 388 disclosed trades · 216 theme-mappable · 1,176 theme-matched receipts.</p><div class="receipt-distribution"><p class="distribution-meta">1,176 scored pairs across this member's own shuffled calendars.</p><svg class="receipt-histogram" viewBox="0 0 480 72" role="img" aria-label="Distribution of 1,176 shuffled-calendar comparisons from zero to one"><rect class="hist-bar" x="1" y="64" width="22" height="8"/><rect class="hist-bar" x="25" y="61" width="22" height="11"/><rect class="hist-bar" x="49" y="53" width="22" height="19"/><rect class="hist-bar" x="73" y="26" width="22" height="46"/><rect class="hist-bar" x="97" y="60" width="22" height="12"/><rect class="hist-bar" x="121" y="51" width="22" height="21"/><rect class="hist-bar" x="145" y="26" width="22" height="46"/><rect class="hist-bar" x="169" y="49" width="22" height="23"/><rect class="hist-bar" x="193" y="20" width="22" height="52"/><rect class="hist-bar" x="217" y="64" width="22" height="8"/><rect class="hist-bar" x="241" y="58" width="22" height="14"/><rect class="hist-bar" x="265" y="37" width="22" height="35"/><rect class="hist-bar" x="289" y="69" width="22" height="3"/><rect class="hist-bar" x="313" y="49" width="22" height="23"/><rect class="hist-bar" x="337" y="70" width="22" height="2"/><rect class="hist-bar" x="361" y="71" width="22" height="1"/><rect class="hist-bar" x="385" y="71" width="22" height="1"/><rect class="hist-bar" x="409" y="71" width="22" height="1"/><rect class="hist-bar" x="433" y="71" width="22" height="1"/><rect class="hist-bar" x="457" y="71" width="22" height="1"/></svg><p class="distribution-axis"><span>shorter gap</span><span>typical pair: 0.34</span><span>longer gap</span></p><p class="distribution-verdict">About 59 pairs this close would be expected by chance. Observed: 29. <strong>Fewer than chance predicts.</strong></p></div><p class="receipt-cap">Showing the 20 shortest-gap pairs of 1,176. The full distribution is above.</p><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll110.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll111.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll112.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll113.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll114.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll115.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Pharma &amp; Health"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022557.pdf">purchase JNJ</a> on 2023-02-08 — <b>0 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll116.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/185">To terminate the requirement imposed by the Director of the Centers for Disease Control and Prevention for proof of COVID-19 vaccination for foreign travelers, and for other purposes.</a> (2023-02-08) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>3 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll245.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/2793">Encouraging Public Offerings Act of 2023</a> (2023-06-05) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>3 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll246.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/2812">Middle Market IPO Cost Act</a> (2023-06-05) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>19 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll278.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3799">CHOICE Arrangement Act</a> (2023-06-21) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>19 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll279.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3799">CHOICE Arrangement Act</a> (2023-06-21) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>19 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll280.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3799">CHOICE Arrangement Act</a> (2023-06-21) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>19 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll281.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3799">CHOICE Arrangement Act</a> (2023-06-21) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>19 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll282.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3799">CHOICE Arrangement Act</a> (2023-06-21) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>21 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll287.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3564">Middle Class Borrower Protection Act of 2023</a> (2023-06-23) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>21 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll288.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3564">Middle Class Borrower Protection Act of 2023</a> (2023-06-23) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>21 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll289.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/3564">Middle Class Borrower Protection Act of 2023</a> (2023-06-23) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>39 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll290.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/1548">Improving Access to Small Business Information Act</a> (2023-07-11) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Banks &amp; Finance"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20023194.pdf">sale-partial GL</a> on 2023-06-02 — <b>39 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll291.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/1096">250th Anniversary of the United States Marine Corps Commemorative Coin Act</a> (2023-07-11) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article><article class="receipt" data-theme="Tech &amp; Semiconductors"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2023/20022974.pdf">sale UI</a> on 2023-05-03 — <b>6 days later</b> → <a href="https://clerk.house.gov/evs/2023/roll204.xml">voted</a> on <a href="https://www.congress.gov/bill/118th-congress/house-bill/1715">Advanced Weather Model Computing Development Act</a> (2023-05-09) · <span class="rarity rarity-rare">shorter than 19 of 20 shuffles</span></article></section>
 <h2 id="sec-coherence">Per-theme coherence</h2>
-<p class="muted">Not computed yet.</p>
+<p class="muted">This beta does not include a per-theme coherence score.</p>
 <h2 id="sec-money-votes">Money &amp; votes</h2>
 <p class="muted">No mapped donor-industry data on record for this member.</p>
 <p class="muted" style="font-style:italic;">Not yet computed: the statistical money–vote timing analysis — whether legislative activity clusters around donations beyond what chance predicts — is still in validation and has produced no results for any member. Shared sector concentration is context, not a timing claim, and implies no causation.</p>
 <h2 id="sec-timeline">Timeline</h2>
 <p class="lede" style="margin-bottom:8px;">Votes (circles, top row) and trades (diamonds, bottom row) plotted on the same axis. Hover for detail. One dot per month — most significant vote shown (Nay preferred over Yea).</p>
+<noscript><p>The interactive timeline requires JavaScript. See <a class="row-link" href="#sec-receipts">trade timing</a> or <a class="row-link" href="#sec-trades">the trade table</a>.</p></noscript>
 <div id="tl-wrap" style="position:relative;width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:8px;background:#080a0d;">
   <svg id="tl-svg" style="display:block;min-width:900px;"></svg>
   <div id="tl-tip" style="position:fixed;display:none;background:#1e2229;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:12px;color:var(--fg);pointer-events:none;max-width:320px;z-index:999;line-height:1.5;"></div>
@@ -10830,7 +10850,8 @@ footer a { color: var(--fg-dim); }
         </div>
       </div><div class="dim" style="font-size:11px;margin-top:4px;">+23 more votes in window</div></div></div>
 </div>
-<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="tabs-lois-frankel" data-panel="all" hidden>
+<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="tabs-lois-frankel" data-panel="all">
+<noscript><h3>All trades (388)</h3></noscript>
 <div class="table-scroll" role="region" aria-label="Trade disclosure records" tabindex="0"><table>
 <thead><tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount band</th><th>Holder</th><th>Sub-account</th><th>Source</th></tr></thead>
 <tbody>
@@ -14534,42 +14555,42 @@ function tradeTabKey(event) {
 <thead><tr><th>Peer</th><th class="num">Shared donors</th><th class="num">Combined amount</th></tr></thead>
 <tbody>
   <tr>
-    <td><a class="member" href="debbie-wasserman-schultz.html">Debbie Wasserman Schultz</a></td>
+    <td>Debbie Wasserman Schultz</td>
     <td class="num">17</td>
     <td class="num">$505.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="steven-horsford.html">Steven Horsford</a></td>
+    <td>Steven Horsford</td>
     <td class="num">13</td>
     <td class="num">$307.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="jared-moskowitz.html">Jared Moskowitz</a></td>
+    <td>Jared Moskowitz</td>
     <td class="num">12</td>
     <td class="num">$313.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="susie-lee.html">Susie Lee</a></td>
+    <td>Susie Lee</td>
     <td class="num">11</td>
     <td class="num">$407.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="don-beyer.html">Don Beyer</a></td>
+    <td>Don Beyer</td>
     <td class="num">11</td>
     <td class="num">$355.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="katie-porter.html">Katie Porter</a></td>
+    <td>Katie Porter</td>
     <td class="num">10</td>
     <td class="num">$285.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="jasmine-crockett.html">Jasmine Crockett</a></td>
+    <td>Jasmine Crockett</td>
     <td class="num">9</td>
     <td class="num">$169.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="bill-foster.html">Bill Foster</a></td>
+    <td>Bill Foster</td>
     <td class="num">8</td>
     <td class="num">$211.9K</td>
   </tr>
@@ -14579,27 +14600,27 @@ function tradeTabKey(event) {
     <td class="num">$167.4K</td>
   </tr>
   <tr>
-    <td><a class="member" href="ilhan-omar.html">Ilhan Omar</a></td>
+    <td>Ilhan Omar</td>
     <td class="num">5</td>
     <td class="num">$206.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="pramila-jayapal.html">Pramila Jayapal</a></td>
+    <td>Pramila Jayapal</td>
     <td class="num">4</td>
     <td class="num">$240.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="jim-himes.html">Jim Himes</a></td>
+    <td>Jim Himes</td>
     <td class="num">4</td>
     <td class="num">$126.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="mike-rogers.html">Mike Rogers</a></td>
+    <td>Mike Rogers</td>
     <td class="num">4</td>
     <td class="num">$112.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="tom-emmer.html">Tom Emmer</a></td>
+    <td>Tom Emmer</td>
     <td class="num">4</td>
     <td class="num">$86.0K</td>
   </tr>
@@ -14609,12 +14630,12 @@ function tradeTabKey(event) {
     <td class="num">$56.4K</td>
   </tr>
   <tr>
-    <td><a class="member" href="adam-schiff.html">Adam Schiff</a></td>
+    <td>Adam Schiff</td>
     <td class="num">3</td>
     <td class="num">$115.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="dan-goldman.html">Dan Goldman</a></td>
+    <td>Dan Goldman</td>
     <td class="num">3</td>
     <td class="num">$70.0K</td>
   </tr>
@@ -14624,42 +14645,42 @@ function tradeTabKey(event) {
     <td class="num">$2.82M</td>
   </tr>
   <tr>
-    <td><a class="member" href="steve-scalise.html">Steve Scalise</a></td>
+    <td>Steve Scalise</td>
     <td class="num">2</td>
     <td class="num">$178.5K</td>
   </tr>
   <tr>
-    <td><a class="member" href="mike-johnson.html">Mike Johnson</a></td>
+    <td>Mike Johnson</td>
     <td class="num">2</td>
     <td class="num">$67.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="scott-peters.html">Scott Peters</a></td>
+    <td>Scott Peters</td>
     <td class="num">2</td>
     <td class="num">$57.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="hakeem-jeffries.html">Hakeem Jeffries</a></td>
+    <td>Hakeem Jeffries</td>
     <td class="num">2</td>
     <td class="num">$50.6K</td>
   </tr>
   <tr>
-    <td><a class="member" href="elizabeth-warren.html">Elizabeth Warren</a></td>
+    <td>Elizabeth Warren</td>
     <td class="num">2</td>
     <td class="num">$42.5K</td>
   </tr>
   <tr>
-    <td><a class="member" href="jason-smith.html">Jason Smith</a></td>
+    <td>Jason Smith</td>
     <td class="num">2</td>
     <td class="num">$38.2K</td>
   </tr>
   <tr>
-    <td><a class="member" href="chuck-schumer.html">Chuck Schumer</a></td>
+    <td>Chuck Schumer</td>
     <td class="num">2</td>
     <td class="num">$22.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="maxine-waters.html">Maxine Waters</a></td>
+    <td>Maxine Waters</td>
     <td class="num">1</td>
     <td class="num">$45.0K</td>
   </tr>
@@ -14669,22 +14690,22 @@ function tradeTabKey(event) {
     <td class="num">$41.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="frank-pallone.html">Frank Pallone</a></td>
+    <td>Frank Pallone</td>
     <td class="num">1</td>
     <td class="num">$35.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="cory-booker.html">Cory Booker</a></td>
+    <td>Cory Booker</td>
     <td class="num">1</td>
     <td class="num">$25.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="bernie-sanders.html">Bernie Sanders</a></td>
+    <td>Bernie Sanders</td>
     <td class="num">1</td>
     <td class="num">$22.9K</td>
   </tr>
   <tr>
-    <td><a class="member" href="michael-mccaul.html">Michael McCaul</a></td>
+    <td>Michael McCaul</td>
     <td class="num">1</td>
     <td class="num">$20.0K</td>
   </tr>
@@ -14694,7 +14715,7 @@ function tradeTabKey(event) {
     <td class="num">$14.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="frank-lucas.html">Frank Lucas</a></td>
+    <td>Frank Lucas</td>
     <td class="num">1</td>
     <td class="num">$11.0K</td>
   </tr>
@@ -14721,35 +14742,35 @@ function tradeTabKey(event) {
       </div>
 <h2 id="sec-cosponsor">Co-sponsorship</h2>
 
-<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus. <a class="row-link" href="../network.html">→ Full co-sponsorship network</a></p>
+<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus.</p>
 <div class="table-scroll" role="region" aria-label="Co-sponsorship peers" tabindex="0">
 <table>
   <thead><tr><th>Peer</th><th class="num">Shared bills</th></tr></thead>
   <tbody>
     <tr>
-      <td><a class="member" href="debbie-wasserman-schultz.html">Debbie Wasserman Schultz</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Debbie Wasserman Schultz <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">1340</td>
     </tr>
     <tr>
-      <td><a class="member" href="scott-peters.html">Scott Peters</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Scott Peters <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">956</td>
     </tr>
     <tr>
-      <td><a class="member" href="adam-schiff.html">Adam Schiff</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Adam Schiff <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">931</td>
     </tr>
     <tr>
-      <td><a class="member" href="bill-foster.html">Bill Foster</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Bill Foster <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">851</td>
     </tr>
     <tr>
-      <td><a class="member" href="ro-khanna.html">Ro Khanna</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Ro Khanna <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">838</td>
     </tr></tbody>
 </table>
 </div>
 
-<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← back to corpus</a></p>
+<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← All profiles</a></p>
 </main>
 <footer>
 Sources include Congress.gov, House Clerk and Senate roll-call records, OpenFEC, and House and Senate trade disclosures.

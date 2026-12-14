@@ -155,14 +155,33 @@ footer a { color: var(--fg-dim); }
 .how-to-read { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin: 12px 0 28px; }
 .how-to-read ul { margin: 8px 0 0; padding-left: 18px; }
 .how-to-read li { margin-bottom: 4px; font-size: 13px; color: var(--fg-dim); }
+
+:root { --fg-muted: #aaa28f; }
+nav { display:flex; flex-wrap:wrap; gap:0 1.15rem; border-bottom:1px solid var(--line); }
+nav a { display:flex; align-items:center; min-height:44px; color:var(--fg); font-size:14px; text-underline-offset:4px; }
+#sec-identity { font-size:clamp(28px,4vw,40px); margin-top:24px; }
+[id^="sec-"] { scroll-margin-top:16px; }
+.section-tabs { flex-wrap:wrap; }
+.section-tab { min-height:44px; }
+@media(max-width:600px) {
+  header { padding:16px; }
+  main { padding-top:8px; }
+  .glance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .row-link { font-size:14px; }
+}
 </style>
+<noscript><style>
+.section-tabs, a[href="#all-trades-tab"], #tl-wrap, #tl-wrap + div, #sec-timeline + p { display:none; }
+#all-trades-panel { display:block; }
+</style></noscript>
 </head>
 <body>
 <header>
   <h1>CivicLens</h1>
-  <div class="sub"><a href="../index.html">Corpus</a> · Susan Collins</div>
+  <div class="sub"><a href="../index.html">All profiles</a> · Susan Collins</div>
 </header>
 <main>
+<nav aria-label="Profile sections"><a href="#sec-glance">Overview</a><a href="#sec-receipts">Trade timing</a><a href="#sec-trades">Trades &amp; bills</a><a href="#sec-donors">Donors</a><a href="#sec-outside-spending">Outside spending</a><a href="#sec-patterns">Patterns</a><a href="../methodology.html">Methodology</a></nav>
 <h2 id="sec-identity">Susan Collins</h2>
 <div class="kv">
     <div class="k">Party</div>            <div><span class="tag p-r">Republican</span></div>
@@ -171,15 +190,15 @@ footer a { color: var(--fg-dim); }
     <div class="k">Bioguide</div>         <div><span class="muted">C001035</span></div>
     <div class="k">FEC candidate</div>    <div><span class="muted">S6ME00159</span></div>
   </div>
-<p class="lede">Senator from ME (Republican), in Congress since 1997, currently serving in the 119th Congress. Source: congress.gov/member/C001035.</p>
+<p class="lede">Senator from ME (Republican), in Congress since 1997, currently serving in the 119th Congress. Source: <a class="member" href="https://www.congress.gov/member/C001035">Congress.gov</a>.</p>
 
 <h2 id="sec-glance">Activity at a glance</h2>
 
-<p class="lede" style="margin-bottom:8px;">119th Congress, 2025–2027 cycle. Roll-call records cover the loaded snapshot and include recorded absences.</p>
+<p class="lede" style="margin-bottom:8px;">119th Congress, 2025–2027 cycle. Counts use available records for this cycle unless labeled otherwise. Roll calls include recorded absences. Trade volume uses estimates from disclosed ranges. Donor type uses all loaded cycles.</p>
 <div class="glance-grid">
   <div class="glance-cell"><div class="glance-value">4</div><div class="glance-label">Trades</div></div>
-  <div class="glance-cell"><div class="glance-value">$172.5K</div><div class="glance-label">Trade volume</div></div>
-  <div class="glance-cell"><div class="glance-value">938</div><div class="glance-label">Roll calls in snapshot</div></div>
+  <div class="glance-cell"><div class="glance-value">$172.5K</div><div class="glance-label">Estimated trade volume</div></div>
+  <div class="glance-cell"><div class="glance-value">938</div><div class="glance-label">Roll calls in this cycle</div></div>
   <div class="glance-cell"><div class="glance-value">156</div><div class="glance-label">Bills sponsored (all-time)</div></div>
   <div class="glance-cell"><div class="glance-value">pac</div><div class="glance-label">Top donor type</div></div>
   <div class="glance-cell"><div class="glance-value">0</div><div class="glance-label">Distinct tickers traded</div></div>
@@ -188,7 +207,7 @@ footer a { color: var(--fg-dim); }
 
 <section class="receipts" id="sec-receipts"><h2>Trade–vote timing</h2><p class="coverage">713 of 1,693 roll-call votes are linked to a specific bill in this snapshot. 28 disclosed trades · 13 theme-mappable · 0 theme-matched receipts.</p><p class="empty">No theme-matched trade→vote pairs on record for this member.</p></section>
 <h2 id="sec-coherence">Per-theme coherence</h2>
-<p class="muted">Not computed yet.</p>
+<p class="muted">This beta does not include a per-theme coherence score.</p>
 <h2 id="sec-money-votes">Money &amp; votes</h2>
 <p class="lede">Campaign money mapped to tradable-sector themes, next to the focused bills this member sponsored in the same theme. Unmapped money (labor, ideology, lawyers, retired, public-sector) is excluded by construction — shares are of $786.5K in mapped industry contributions.</p>
 <div class="table-scroll" role="region" aria-label="Donor theme records" tabindex="0"><table>
@@ -277,6 +296,7 @@ footer a { color: var(--fg-dim); }
 <p class="muted" style="font-style:italic;">Not yet computed: the statistical money–vote timing analysis — whether legislative activity clusters around donations beyond what chance predicts — is still in validation and has produced no results for any member. Shared sector concentration is context, not a timing claim, and implies no causation.</p>
 <h2 id="sec-timeline">Timeline</h2>
 <p class="lede" style="margin-bottom:8px;">Votes (circles, top row) and trades (diamonds, bottom row) plotted on the same axis. Hover for detail. One dot per month — most significant vote shown (Nay preferred over Yea).</p>
+<noscript><p>The interactive timeline requires JavaScript. See <a class="row-link" href="#sec-receipts">trade timing</a> or <a class="row-link" href="#sec-trades">the trade table</a>.</p></noscript>
 <div id="tl-wrap" style="position:relative;width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:8px;background:#080a0d;">
   <svg id="tl-svg" style="display:block;min-width:900px;"></svg>
   <div id="tl-tip" style="position:fixed;display:none;background:#1e2229;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:12px;color:var(--fg);pointer-events:none;max-width:320px;z-index:999;line-height:1.5;"></div>
@@ -523,7 +543,8 @@ footer a { color: var(--fg-dim); }
         </div>
       </div><div class="dim" style="font-size:11px;margin-top:4px;">+22 more votes in window</div></div></div>
 </div>
-<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="tabs-susan-collins" data-panel="all" hidden>
+<div class="tab-panel" id="all-trades-panel" role="tabpanel" aria-labelledby="all-trades-tab" tabindex="0" data-panel-for="tabs-susan-collins" data-panel="all">
+<noscript><h3>All trades (28)</h3></noscript>
 <div class="table-scroll" role="region" aria-label="Trade disclosure records" tabindex="0"><table>
 <thead><tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount band</th><th>Holder</th><th>Sub-account</th><th>Source</th></tr></thead>
 <tbody>
@@ -991,42 +1012,42 @@ function tradeTabKey(event) {
 <thead><tr><th>Peer</th><th class="num">Shared donors</th><th class="num">Combined amount</th></tr></thead>
 <tbody>
   <tr>
-    <td><a class="member" href="john-cornyn.html">John Cornyn</a></td>
+    <td>John Cornyn</td>
     <td class="num">7</td>
     <td class="num">$1.07M</td>
   </tr>
   <tr>
-    <td><a class="member" href="tommy-tuberville.html">Tommy Tuberville</a></td>
+    <td>Tommy Tuberville</td>
     <td class="num">5</td>
     <td class="num">$352.7K</td>
   </tr>
   <tr>
-    <td><a class="member" href="lindsey-graham.html">Lindsey Graham</a></td>
+    <td>Lindsey Graham</td>
     <td class="num">4</td>
     <td class="num">$765.7K</td>
   </tr>
   <tr>
-    <td><a class="member" href="john-thune.html">John Thune</a></td>
+    <td>John Thune</td>
     <td class="num">3</td>
     <td class="num">$361.3K</td>
   </tr>
   <tr>
-    <td><a class="member" href="frank-lucas.html">Frank Lucas</a></td>
+    <td>Frank Lucas</td>
     <td class="num">3</td>
     <td class="num">$62.6K</td>
   </tr>
   <tr>
-    <td><a class="member" href="rand-paul.html">Rand Paul</a></td>
+    <td>Rand Paul</td>
     <td class="num">2</td>
     <td class="num">$40.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="hakeem-jeffries.html">Hakeem Jeffries</a></td>
+    <td>Hakeem Jeffries</td>
     <td class="num">2</td>
     <td class="num">$35.6K</td>
   </tr>
   <tr>
-    <td><a class="member" href="elise-stefanik.html">Elise Stefanik</a></td>
+    <td>Elise Stefanik</td>
     <td class="num">2</td>
     <td class="num">$35.0K</td>
   </tr>
@@ -1036,7 +1057,7 @@ function tradeTabKey(event) {
     <td class="num">$34.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="lisa-murkowski.html">Lisa Murkowski</a></td>
+    <td>Lisa Murkowski</td>
     <td class="num">2</td>
     <td class="num">$31.2K</td>
   </tr>
@@ -1051,17 +1072,17 @@ function tradeTabKey(event) {
     <td class="num">$23.1K</td>
   </tr>
   <tr>
-    <td><a class="member" href="bernie-sanders.html">Bernie Sanders</a></td>
+    <td>Bernie Sanders</td>
     <td class="num">1</td>
     <td class="num">$45.7K</td>
   </tr>
   <tr>
-    <td><a class="member" href="brett-guthrie.html">Brett Guthrie</a></td>
+    <td>Brett Guthrie</td>
     <td class="num">1</td>
     <td class="num">$30.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="frank-pallone.html">Frank Pallone</a></td>
+    <td>Frank Pallone</td>
     <td class="num">1</td>
     <td class="num">$25.0K</td>
   </tr>
@@ -1071,32 +1092,32 @@ function tradeTabKey(event) {
     <td class="num">$20.8K</td>
   </tr>
   <tr>
-    <td><a class="member" href="jason-smith.html">Jason Smith</a></td>
+    <td>Jason Smith</td>
     <td class="num">1</td>
     <td class="num">$20.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="steven-horsford.html">Steven Horsford</a></td>
+    <td>Steven Horsford</td>
     <td class="num">1</td>
     <td class="num">$20.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="adam-schiff.html">Adam Schiff</a></td>
+    <td>Adam Schiff</td>
     <td class="num">1</td>
     <td class="num">$15.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="michael-mccaul.html">Michael McCaul</a></td>
+    <td>Michael McCaul</td>
     <td class="num">1</td>
     <td class="num">$15.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="mike-rogers.html">Mike Rogers</a></td>
+    <td>Mike Rogers</td>
     <td class="num">1</td>
     <td class="num">$15.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="mike-turner.html">Mike Turner</a></td>
+    <td>Mike Turner</td>
     <td class="num">1</td>
     <td class="num">$15.0K</td>
   </tr>
@@ -1106,7 +1127,7 @@ function tradeTabKey(event) {
     <td class="num">$15.0K</td>
   </tr>
   <tr>
-    <td><a class="member" href="katie-porter.html">Katie Porter</a></td>
+    <td>Katie Porter</td>
     <td class="num">1</td>
     <td class="num">$14.0K</td>
   </tr>
@@ -1145,13 +1166,13 @@ function tradeTabKey(event) {
       </div>
 <h2 id="sec-cosponsor">Co-sponsorship</h2>
 
-<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus. <a class="row-link" href="../network.html">→ Full co-sponsorship network</a></p>
+<p class="lede" style="margin-bottom:8px;">Top peers by shared bills in the loaded corpus.</p>
 <div class="table-scroll" role="region" aria-label="Co-sponsorship peers" tabindex="0">
 <table>
   <thead><tr><th>Peer</th><th class="num">Shared bills</th></tr></thead>
   <tbody>
     <tr>
-      <td><a class="member" href="amy-klobuchar.html">Amy Klobuchar</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Amy Klobuchar <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">1473</td>
     </tr>
     <tr>
@@ -1159,11 +1180,11 @@ function tradeTabKey(event) {
       <td class="num">1348</td>
     </tr>
     <tr>
-      <td><a class="member" href="chuck-schumer.html">Chuck Schumer</a> <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
+      <td>Chuck Schumer <span class="tag p-d" style="margin-left:4px;">Democrat</span></td>
       <td class="num">1335</td>
     </tr>
     <tr>
-      <td><a class="member" href="lisa-murkowski.html">Lisa Murkowski</a> <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
+      <td>Lisa Murkowski <span class="tag p-r" style="margin-left:4px;">Republican</span></td>
       <td class="num">1248</td>
     </tr>
     <tr>
@@ -1173,7 +1194,7 @@ function tradeTabKey(event) {
 </table>
 </div>
 
-<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← back to corpus</a></p>
+<p style="margin-top: 32px;"><a class="row-link" href="../index.html">← All profiles</a></p>
 </main>
 <footer>
 Sources include Congress.gov, House Clerk and Senate roll-call records, OpenFEC, and House and Senate trade disclosures.
