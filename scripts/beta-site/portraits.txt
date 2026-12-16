@@ -1,0 +1,12 @@
+blake-moore M001213 https://bioguide.congress.gov/bioguide/photo/M/M001213.jpg
+dan-crenshaw C001120 https://bioguide.congress.gov/bioguide/photo/C/C001120.jpg
+josh-gottheimer G000583 https://bioguide.congress.gov/bioguide/photo/G/G000583.jpg
+lois-frankel F000462 https://bioguide.congress.gov/bioguide/photo/F/F000462.jpg
+susie-lee L000590 https://bioguide.congress.gov/bioguide/photo/L/L000590.jpg
+mitch-mcconnell M000355 https://bioguide.congress.gov/bioguide/photo/M/M000355.jpg
+jared-moskowitz M001217 https://bioguide.congress.gov/bioguide/photo/M/M001217.jpg
+nancy-pelosi P000197 https://bioguide.congress.gov/bioguide/photo/P/P000197.jpg
+ron-wyden W000779 https://bioguide.congress.gov/bioguide/photo/W/W000779.jpg
+sheldon-whitehouse W000802 https://bioguide.congress.gov/bioguide/photo/W/W000802.jpg
+susan-collins C001035 https://bioguide.congress.gov/bioguide/photo/C/C001035.jpg
+josh-gottheimer G000583 https://www.congress.gov/img/member/115_rp_nj_5_gottheimer_josh_200.jpg

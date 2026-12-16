@@ -79,4 +79,5 @@ for m in "${MEMBERS[@]}"; do
   cp "site/members/${m}.html" "public/members/${m}.html"
 done
 
+bash scripts/beta-site/assemble.sh
 echo "packaged: $(find public -type f | sort)"
