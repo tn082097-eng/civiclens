@@ -1,0 +1,18 @@
+<main class="wrap">
+<div class="intro"><div><h1>Network explorer</h1><p>Trace the disclosures, campaign records and legislation behind each connection.</p></div>
+<div class="search"><input type="search" aria-label="Search network" id="query" autocomplete="off" placeholder="Find a member, donor, ticker or bill"><div id="results" hidden></div></div></div>
+<noscript>This interactive network needs JavaScript. <a href="index.html">Browse the source profiles</a>.</noscript>
+<div class="workspace">
+<section class="graph">
+<div class="tools"><select id="member" aria-label="Focus member"></select><div id="kinds"><button value="all">All</button><button value="d">Donors</button><button value="s">Stocks</button><button value="b">Bills</button></div></div>
+<div id="viewport" tabindex="0" aria-label="Network. Drag to move, pinch or use plus and minus to zoom. Arrow keys pan.">
+<svg id="map" viewBox="0 0 980 620" role="group" aria-label="Connections"></svg>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><output id="ratio">100%</output><button id="plus" aria-label="Zoom in">+</button><button id="fit" title="Fit network" aria-label="Fit network">⛶</button></div>
+</div>
+<div id="under"><span id="showing"></span><button id="more">Browse all</button></div>
+</section>
+<aside><div class="rail"><strong>Record details</strong><button id="clear" aria-label="Show member overview">Overview</button></div><div id="details" aria-live="polite"></div></aside>
+</div>
+<div class="notes"><details><summary>How to read this network</summary><p>The solid lines connect the selected member to records. Dashed lines show the selected comparison member’s own records. Select a node to check both sides. Every line has equal weight. Layout and distance carry no statistical meaning.</p><p>All shows up to three entries per group, with overlaps first. A category shows up to nine. Donors follow the profile table order, stocks the most recent transaction date, and bills the number of profiles sharing that measure and then the measure ID. Search includes all indexed records across the eleven profiles. Choosing a result pins it in view. A missing link means no match in this subset.</p><p>Donors are the fifteen labels shown per profile. Exact name matches can refer to different people or organizations. FEC links open filing committees. Stocks include ticker-bearing stock disclosures, including family holdings. Tickers can change or be reused. Bills include resolutions and are matched by Congress, type and number. Links do not imply coordination, influence or wrongdoing.</p></details><a href="methodology.html">Methodology ↗</a></div>
+</main>
+<script src="records.js"></script><script src="donors.js"></script><script src="network.js"></script></body></html>
