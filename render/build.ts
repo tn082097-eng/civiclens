@@ -34,7 +34,8 @@ import { BROAD_MARKET_ETFS } from '../pipeline/patterns/_filters.js';
 import { fetchSuperPacIE } from '../lib/fec-ie.js';
 import type { SuperPacIEReport, SuperPacIE, SuperPacFunder } from '../lib/types.js';
 import type { ThemeGapReceipts } from '../lib/schemas.js';
-import { SITE_DIR } from '../lib/paths.js';
+import { heldFilingCount, tradeViewsWithCoverage } from './held-filings.js';
+import { ROOT, SITE_DIR } from '../lib/paths.js';
 import {
   assembleMemberBody, sectionShell,
   renderMoneyVotesSection, renderStoredTradeActivity,
@@ -877,7 +878,7 @@ const RECENT_TRADES_LIMIT = 500;
 async function fetchAllTrades(memberId: string, limit = RECENT_TRADES_LIMIT): Promise<any[]> {
   const conn = await getDb();
   const r = await conn.run(
-    `SELECT filing_id, tx_date, tx_type, asset, ticker, asset_type, amount_band, holder,
+    `SELECT count(*) OVER () AS loaded_count, filing_id, tx_date, tx_type, asset, ticker, asset_type, amount_band, holder,
             sub_account, source_url
      FROM pfd_transactions WHERE member_id = ?
      ORDER BY tx_date DESC, filing_id ASC, ticker ASC, asset ASC, tx_type ASC,
@@ -1857,7 +1858,10 @@ function tradeTabKey(event) {
   const glanceSection = sectionShell('sec-glance', 'Activity at a glance', glanceBlock);
   const timelineSection = sectionShell('sec-timeline', 'Timeline',
     `<p class="lede" style="margin-bottom:8px;">Votes (circles, top row) and trades (diamonds, bottom row) plotted on the same axis. Hover for detail. One dot per month — most significant vote shown (Nay preferred over Yea).</p>\n<noscript><p>The interactive timeline requires JavaScript. See <a class="row-link" href="#sec-receipts">trade timing</a> or <a class="row-link" href="#sec-trades">the trade table</a>.</p></noscript>\n${timelineBlock}`);
-  const tradesSection = sectionShell('sec-trades', 'Trades & bills', tradesInner);
+  const ledger = readFileSync(resolve(ROOT, 'docs/pfd-formatting-holds.md'), 'utf8');
+  const tradeViews = tradeViewsWithCoverage(
+    heldFilingCount(ledger, m.bioguide_id), Number(trades[0]?.loaded_count ?? 0), tradesInner);
+  const tradesSection = sectionShell('sec-trades', 'Trades & bills', tradeViews);
   const donorsSection = sectionShell('sec-donors', 'Top donors (lifetime, 4-cycle FEC union)', donorsBlock);
   const peersSection = sectionShell('sec-peers', 'Shared-donor peers in corpus', peersBlock);
   const patternsSection = sectionShell('sec-patterns', 'Patterns', patternsBlock);
